@@ -79,3 +79,9 @@ node tools/publish-app.mjs oh-hell --publish --auto-queue
 1. GitHub 建倉與 Pages 部署待冷卻期結束後由總控執行上方一鍵補發布指令。
 2. `webApps` 公開清單收錄與 Local `webApps.html` 登記待補。
 3. 建議下次可與其他吃墩家族（`spades` / `hearts` / `bridge`）比對跨國吃墩術語，精細化非中英文之剩餘長句翻譯。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/oh-hell](https://github.com/peterkuo/oh-hell)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/oh-hell/](https://peterkuo.github.io/oh-hell/)（`main` / `/` 已啟用）
+- **交付版本**：`v001`（程式提交 `92090dbfe35a2581f26fa8b886ed5abd1107fd0b`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
