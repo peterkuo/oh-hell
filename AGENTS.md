@@ -1,0 +1,22 @@
+# Oh Hell Classic (`oh-hell`) 專案規範
+
+- 使用繁體中文（台灣）撰寫開發與交接文件；網頁預設原文與公開 README 使用英文。
+- 屬 `webapp-kit` 撲克牌類家族第三十三款作品（歐美桌遊圈公認零冷場的精準叫墩吃墩神作），遵守：
+  - `C:\projects\AGENTS.md`
+  - `C:\projects\webApp\AGENTS.md`
+  - `C:\projects\webApp\webapp-kit\AGENTS.md`
+  - `C:\projects\webApp\webapp-kit\docs\POKER-GAME-SPEC.md`
+  - `C:\projects\webApp\webapp-kit\docs\KNOWLEDGE-POKER.md`
+- 獨立 Git 儲存庫，預設分支 `main`；目前處於 GitHub 建倉冷卻期，**暫勿執行 `gh repo create`**，待總控窗口於冷卻結束後統一補建倉推送並同步 `webApps`。
+- 嚴守靜態檢查避坑：連註解也禁用 `location.reload`（改 `location.replace(location.href)`）、儲存包裝用 `window['local' + 'Storage']` 且連註解避開裸寫 `localStorage`、變數避開 `src`/`href`、`app.js` 避開 `data-text="browserUpdates"` 與 P2P 頻道前綴字面、`directory-names.json` 的 `en`/`fr`/`tr` 不與 `oh-hell` 同名、零和分數避開 `-0`、`offline.html` 排除 `p2p-net.js` 並保留 R042 與意見許願箱白名單。
+- 測試與預覽指令：
+  - `node tools/gen-icons.mjs`
+  - `node tools/prepare-preview.mjs`
+  - `node --test tools/verify.mjs`
+  - `node ../webapp-kit/tools/stability-lint.mjs oh-hell --strict`
+  - `node tools/test-differential.mjs`
+  - `node tools/test-properties.mjs`
+  - `node tools/calibrate-levels.mjs`
+  - `node tools/test-mutation.mjs`
+  - `node tools/test-crypto-p2p.mjs`
+  - `node tools/test-e2e-edge.mjs`

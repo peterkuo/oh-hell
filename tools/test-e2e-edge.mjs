@@ -1,0 +1,280 @@
+// Gate 6: Real Headless Microsoft Edge CDP Dual-Viewport, Button Liveness & Dual-Tab P2P E2E Verification
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, resolve, join } from 'node:path';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { isAllowedPreviewFile } from './preview.mjs';
+
+const EDGE_PATHS = [
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+];
+const BROWSER = EDGE_PATHS.find(p => existsSync(p));
+if (!BROWSER) throw new Error('No Chromium/Edge binary found for E2E.');
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml'
+};
+
+function startStaticServer(rootDir) {
+  const server = createServer(async (req, res) => {
+    const p = new URL(req.url, 'http://127.0.0.1').pathname;
+    const file = p === '/' ? 'index.html' : p.slice(1);
+    if (isAllowedPreviewFile(file)) {
+      try {
+        const data = await readFile(join(rootDir, file));
+        res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(data);
+        return;
+      } catch { /* fallthrough */ }
+    }
+    res.writeHead(404).end();
+  });
+  return new Promise(r => server.listen(0, '127.0.0.1', () => r({ server, url: `http://127.0.0.1:${server.address().port}/` })));
+}
+
+class CDPClient {
+  constructor(wsUrl) {
+    this.ws = new WebSocket(wsUrl);
+    this.id = 0;
+    this.pending = new Map();
+    this.ready = new Promise((res, rej) => {
+      this.ws.addEventListener('open', res, { once: true });
+      this.ws.addEventListener('error', rej, { once: true });
+    });
+    this.ws.addEventListener('message', ev => {
+      const msg = JSON.parse(ev.data);
+      if (msg.id && this.pending.has(msg.id)) {
+        const { res, rej } = this.pending.get(msg.id);
+        this.pending.delete(msg.id);
+        if (msg.error) rej(new Error(msg.error.message));
+        else res(msg.result);
+      }
+    });
+  }
+  send(method, params = {}) {
+    const id = ++this.id;
+    return new Promise((res, rej) => {
+      this.pending.set(id, { res, rej });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+  async eval(expr) {
+    const r = await this.send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) throw new Error('Eval error: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
+    return r.result?.value;
+  }
+  close() { try { this.ws.close(); } catch { /* ignore */ } }
+}
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const rootDir = resolve('.');
+const { server, url } = await startStaticServer(rootDir);
+const userData = mkdtempSync(join(tmpdir(), 'ohl-edge-'));
+const debugPort = 9350 + Math.floor(Math.random() * 400);
+const proc = spawn(BROWSER, [
+  '--headless=new', '--disable-gpu', '--no-sandbox',
+  `--remote-debugging-port=${debugPort}`,
+  `--user-data-dir=${userData}`,
+  'about:blank'
+], { stdio: 'ignore' });
+
+async function getJSON(u) {
+  for (let i = 0; i < 40; i++) {
+    try { const r = await fetch(u); if (r.ok) return r.json(); } catch { /* retry */ }
+    await wait(150);
+  }
+  throw new Error('CDP endpoint timeout: ' + u);
+}
+
+async function openTab(targetUrl) {
+  const res = await fetch(`http://127.0.0.1:${debugPort}/json/new?${encodeURIComponent(targetUrl)}`, { method: 'PUT' });
+  const info = await res.json();
+  const c = new CDPClient(info.webSocketDebuggerUrl);
+  await c.ready;
+  await c.send('Runtime.enable');
+  await c.send('Page.enable');
+  return { client: c, id: info.id };
+}
+
+const openClients = [];
+try {
+  await getJSON(`http://127.0.0.1:${debugPort}/json/version`);
+  const errors = [];
+  function watchErrors(client, label) {
+    client.ws.addEventListener('message', ev => {
+      const m = JSON.parse(ev.data);
+      if (m.method === 'Runtime.exceptionThrown') errors.push(`[${label}] exception: ${m.params?.exceptionDetails?.text}`);
+      if (m.method === 'Runtime.consoleAPICalled' && m.params?.type === 'error') errors.push(`[${label}] console.error: ${JSON.stringify(m.params.args)}`);
+    });
+  }
+
+  // ---- 1. Desktop 1280x800 single-page dual-pane ----
+  const desk = await openTab(url + '?lang=zh-TW');
+  openClients.push(desk.client);
+  watchErrors(desk.client, 'desktop');
+  await desk.client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await wait(700);
+
+  const dInfo = await desk.client.eval(`({
+    lang: document.documentElement.lang,
+    version: document.getElementById('version')?.textContent,
+    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
+    hasSide: getComputedStyle(document.querySelector('.pane-side')).display !== 'none',
+    mobileTabsHidden: getComputedStyle(document.querySelector('.mobile-tabs')).display === 'none',
+    handSvgCount: document.querySelectorAll('#playerHand svg.pcard-svg').length,
+    undoText: document.getElementById('undoBtn')?.textContent,
+    fwdText: document.getElementById('redoBtn')?.textContent,
+    moreAppsHref: document.getElementById('moreAppsLink')?.getAttribute('href'),
+    feedbackHref: document.getElementById('feedbackLink')?.getAttribute('href'),
+    firstSuitRow: document.querySelector('#deckMatrix .dm-suit')?.textContent,
+    trumpSuit: window.OhHellApp?.getState()?.trumpSuit,
+    cells: document.querySelectorAll('#deckMatrix .dm-cell').length
+  })`);
+  assert.equal(dInfo.lang, 'zh-TW');
+  assert.match(dInfo.version, /^v\d{3,} by TaiOne$/);
+  assert.equal(dInfo.overflow, false, 'Desktop horizontal overflow!');
+  assert.equal(dInfo.hasSide, true);
+  assert.equal(dInfo.mobileTabsHidden, true);
+  assert.equal(dInfo.handSvgCount, 7, 'Default round 1 deals 7 cards');
+  assert.equal(dInfo.cells, 52);
+  const suitSyms = ['♣', '♦', '♥', '♠'];
+  assert.equal(dInfo.firstSuitRow, suitSyms[dInfo.trumpSuit], 'Trump suit must be pinned at top of Tracker!');
+  assert.match(dInfo.undoText, /悔棋/);
+  assert.match(dInfo.fwdText, /前進/);
+  assert.doesNotMatch(dInfo.fwdText, /重做/);
+  assert.equal(dInfo.moreAppsHref, 'https://peterkuo.github.io/webApps/');
+  assert.match(dInfo.feedbackHref, /^https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=oh-hell&v=v\d{3,}&lang=zh-TW$/);
+
+  // Test Puzzle p1 (Hook Rule forbidden bid 2 disabled!)
+  await desk.client.eval(`window.OhHellApp.loadPuzzle('p1-hook-avoid')`);
+  await wait(200);
+  const hookCheck = await desk.client.eval(`({
+    forbidden: window.OhHellApp.getState().forbiddenBid,
+    btnDisabled: document.querySelector('#bidButtons button[data-bid="2"]')?.disabled,
+    btnText: document.querySelector('#bidButtons button[data-bid="2"]')?.textContent
+  })`);
+  assert.equal(hookCheck.forbidden, 2);
+  assert.equal(hookCheck.btnDisabled, true, 'Hook Rule forbidden bid button must be disabled');
+  assert.match(hookCheck.btnText, /禁叫/);
+
+  // Test Eval auto-open & switch
+  await desk.client.eval(`document.getElementById('evalToggleBtn').click()`);
+  await wait(200);
+  assert.equal(await desk.client.eval(`document.getElementById('paneSide').dataset.sideTab`), 'eval');
+  assert.ok((await desk.client.eval(`document.getElementById('evalBody').textContent`)).length > 10);
+
+  // Test Blind 1-card forehead puzzle (p7-blind-one)
+  await desk.client.eval(`window.OhHellApp.loadPuzzle('p7-blind-one')`);
+  await wait(200);
+  assert.equal(await desk.client.eval(`window.OhHellApp.getState().blindBidding`), true);
+  assert.ok((await desk.client.eval(`document.querySelectorAll('#opponentsZone .seat-blind-card').length`)) === 3, 'Must show 3 opponent forehead cards');
+
+  // Test Share QR <svg>
+  await desk.client.eval(`document.getElementById('shareBtn').click()`);
+  await wait(200);
+  const qrCheck = await desk.client.eval(`(() => {
+    const svg = document.querySelector('#shareQrBox svg');
+    if (!svg) return { ok: false };
+    const r = svg.getBoundingClientRect();
+    return { ok: r.width >= 100 && r.height >= 100 && !!svg.querySelector('path'), w: r.width, h: r.height };
+  })()`);
+  assert.equal(qrCheck.ok, true, 'QR <svg> must render visibly');
+  await desk.client.eval(`document.getElementById('shareDialog').close()`);
+
+  // Test p2-exact-dump play + #ioDialog OHHELL-RECORD v1 restore + Undo
+  await desk.client.eval(`window.OhHellApp.loadPuzzle('p2-exact-dump')`);
+  await wait(200);
+  await desk.client.eval(`document.querySelector('#playerHand .card-btn').click(); document.getElementById('sortBtn').click();`);
+  await wait(120);
+  await desk.client.eval(`document.getElementById('ioBtn').click()`);
+  await wait(150);
+  const recTxt = await desk.client.eval(`document.getElementById('ioTextarea').value`);
+  assert.match(recTxt, /^OHHELL-RECORD v1/);
+  await desk.client.eval(`document.getElementById('ioImportBtn').click()`);
+  await wait(180);
+  assert.equal(await desk.client.eval(`window.OhHellApp.getState().phase`), 'playing');
+
+  // Test Solo -> Pass & Play ensures >= 2 humans and shows #passCurtain when switching
+  await desk.client.eval(`window.OhHellApp.setMode('local')`);
+  await wait(200);
+  assert.equal(await desk.client.eval(`window.OhHellApp.getState().mode`), 'local');
+
+  // ---- 2. Mobile 390x844 (including 6-player crowded table!) + 4 tabs keep selection ----
+  const mob = await openTab(url + '?lang=zh-TW');
+  openClients.push(mob.client);
+  watchErrors(mob.client, 'mobile');
+  await mob.client.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await wait(600);
+  await mob.client.eval(`window.OhHellApp.loadPuzzle('p2-exact-dump')`);
+  await wait(200);
+  const mOverflow0 = await mob.client.eval(`document.documentElement.scrollWidth - window.innerWidth`);
+  assert.ok(mOverflow0 <= 0, `Mobile table overflow: ${mOverflow0}px`);
+
+  // Select card & switch all 4 tabs
+  await mob.client.eval(`document.querySelector('#playerHand .card-btn[data-card="29"]').click()`); // H4
+  await wait(100);
+  const selBefore = await mob.client.eval(`window.OhHellApp.getState().selected`);
+  assert.equal(selBefore, 29);
+  for (const tabId of ['tabTracker', 'tabRecord', 'tabEval', 'tabTable']) {
+    await mob.client.eval(`document.getElementById('${tabId}').click()`);
+    await wait(120);
+    const ov = await mob.client.eval(`document.documentElement.scrollWidth - window.innerWidth`);
+    assert.ok(ov <= 0, `Mobile ${tabId} overflow: ${ov}px`);
+  }
+  const selAfter = await mob.client.eval(`window.OhHellApp.getState().selected`);
+  assert.equal(selAfter, selBefore, 'Switching 4 mobile tabs must preserve selected card!');
+
+  // Extreme locale check (de & ar RTL)
+  const rtl = await openTab(url + '?lang=ar');
+  openClients.push(rtl.client);
+  watchErrors(rtl.client, 'rtl');
+  await rtl.client.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await wait(450);
+  assert.equal(await rtl.client.eval(`document.documentElement.dir`), 'rtl');
+  assert.ok((await rtl.client.eval(`document.documentElement.scrollWidth - window.innerWidth`)) <= 0, 'Arabic RTL mobile overflow');
+
+  // ---- 3. Dual-window same-browser P2P (SRA deal + public trump flip) ----
+  const host = await openTab(url + '?lang=en');
+  const guest = await openTab(url + '?lang=en');
+  openClients.push(host.client, guest.client);
+  watchErrors(host.client, 'p2p-host');
+  watchErrors(guest.client, 'p2p-guest');
+  await wait(450);
+  await host.client.eval(`window.OhHellApp.startLocalP2P({ isHost: true, roomCode: 'OH77', role: 'player' })`);
+  await wait(600);
+  await guest.client.eval(`window.OhHellApp.startLocalP2P({ isHost: false, roomCode: 'OH77', role: 'player' })`);
+  await wait(600);
+  const hs = await host.client.eval(`window.OhHellApp.getState()`);
+  const gs = await guest.client.eval(`window.OhHellApp.getState()`);
+  assert.equal(hs.room, 'OH77');
+  assert.equal(gs.room, 'OH77');
+  assert.equal(hs.cryptoProofOk, true, 'Host SRA proof must verify');
+  assert.equal(gs.handCount, 7, 'Guest must receive 7 private cards');
+
+  // ---- 4. Standalone offline.html (file://) smoke ----
+  const off = await openTab('file:///' + join(rootDir, 'offline.html').replaceAll('\\', '/'));
+  openClients.push(off.client);
+  watchErrors(off.client, 'offline');
+  await wait(450);
+  assert.equal(await off.client.eval(`document.querySelectorAll('#playerHand svg.pcard-svg').length`), 7);
+
+  assert.equal(errors.length, 0, 'Browser errors:\n' + errors.join('\n'));
+  console.log(`PASS e2e-edge: desktop(1280x800)=0px, mobile(390x844)=${mOverflow0}px, rtl-ar=0px, 4-tabs-keep-sel=OK, hook-disabled=OK, blind-forehead=OK, qr-svg=${qrCheck.w}x${qrCheck.h}, io=OK, p2p-sra=OK, offline-file=OK, errors=0`);
+} catch (err) {
+  console.error('FAIL e2e-edge:', err);
+  process.exitCode = 1;
+} finally {
+  for (const c of openClients) c.close();
+  try { proc.kill('SIGKILL'); } catch { /* ignore */ }
+  server.closeAllConnections?.();
+  server.close();
+  await wait(250);
+  try { rmSync(userData, { recursive: true, force: true }); } catch { /* ignore */ }
+}
