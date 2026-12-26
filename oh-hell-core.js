@@ -1099,21 +1099,22 @@
       descKey: 'pz10Desc',
       hintKey: 'pz10Hint',
       build() {
-        // No Trump (NT) endgame squeeze (trumpCard=null, trumpSuit=-1), Seat 0 bid 2 won 1, 2 tricks left.
+        // No Trump (NT) endgame squeeze (trumpCard=null, trumpSuit=-1), Seat 0 bid 1 won 0, 2 tricks left.
+        // Must cash SA first then yield HQ; leading HQ first lets Seat 2 win HA and lead C5 to Seat 3's C7, stranding SA for 0 tricks!
         const st = createRound({
           rules: { numPlayers: 4, ladderMode: '1_max', maxCap: 13, scoringMode: 'standard', hookRule: true, blindOneCard: false },
           roundIndex: 1, k: 2, dealer: 3, matchScores: [12, 11, 10, 10],
           trumpCard: null, trumpSuit: -1,
           hands: [
-            parseList('SA C2'),
-            parseList('S5 CK'),
-            parseList('S9 CQ'),
-            parseList('SJ CJ')
+            parseList('SA HQ'),
+            parseList('S4 HK'),
+            parseList('C5 HA'),
+            parseList('C7 H3')
           ],
           puzzleId: 'p10-nt-squeeze'
         });
-        submitBid(st, 0, 1); submitBid(st, 1, 1); submitBid(st, 2, 0); submitBid(st, 3, 1);
-        return st; // Seat 0 leads SA (win) then ducks C2, or ducks C2 first? Compare in Eval!
+        submitBid(st, 0, 1); submitBid(st, 1, 1); submitBid(st, 2, 1); submitBid(st, 3, 1);
+        return st; // Seat 0 leads SA (1/1) then yields HQ to HK/HA; leading HQ first gets stranded for 0 tricks!
       }
     }
   ];

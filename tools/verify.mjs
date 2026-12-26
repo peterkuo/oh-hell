@@ -53,7 +53,7 @@ test('poker constitution & pitfall guards', () => {
   assert.doesNotMatch(read('app.js'), /data-text="browserUpdates"/, 'app.js must not mention data-text="browserUpdates"');
   assert.doesNotMatch(read('app.js'), /taione-ohl-/, 'app.js must not mention P2P channel prefix literal');
   assert.match(read('index.html'), /https:\/\/peterkuo\.github\.io\/webApps\//, 'R042 public directory link required');
-  assert.match(read('index.html'), /https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=oh-hell&amp;v=v001&amp;lang=en/, 'Feedback link required');
+  assert.match(read('index.html'), /https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=oh-hell&amp;v=v\d{3,}&amp;lang=en/, 'Feedback link required');
 });
 
 test('one portable file with same version, full license, R042 and feedback whitelist', () => {

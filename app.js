@@ -104,9 +104,14 @@
     lastCompletedTrick: null,
     replayActive: false,
     pendingUndoReq: null,
+    pendingUndoOnDecline: null,
     toastTimer: null,
     lastEval: null,
     scoreRecordedForMatch: false,
+    confirmNewUntil: 0,
+    confirmNewTimer: null,
+    confirmResetUntil: 0,
+    confirmResetTimer: null,
 
     // P2P / Mental Poker state
     transport: null,
@@ -119,6 +124,8 @@
     cryptoProofOk: null,
     reconnectTimers: new Map(),
     lastProofBundle: null,
+    pendingP2PUndoFromHost: false,
+    p2pCanUndo: false,
     controllerEpoch: 0,
     hostSyncSeq: 0,
     p2pSyncedSeq: -1,
@@ -555,7 +562,7 @@
       return true;
     }
 
-    if (!fromAiOrNet && app.mode !== 'p2p') pushUndoSnapshot();
+    if (!fromAiOrNet || (app.mode === 'p2p' && app.isHost && meta?.fromPeerHuman)) pushUndoSnapshot();
     const res = C.applyAction(g, {
       type: 'bid',
       seat,
@@ -603,7 +610,7 @@
       return true;
     }
 
-    if (!fromAiOrNet && app.mode !== 'p2p') pushUndoSnapshot();
+    if (!fromAiOrNet || (app.mode === 'p2p' && app.isHost && meta?.fromPeerHuman)) pushUndoSnapshot();
     const actRes = C.applyAction(g, {
       type: 'play',
       seat,
@@ -658,13 +665,32 @@
   // ---- Undo / Forward Constitution ----
   function handleUndo() {
     if (!app.game || app.spectating) return;
-    if (app.undoStack.length === 0) {
-      showToast(tr('nothingUndo'));
+    if (app.mode === 'p2p' && app.transport) {
+      if (app.isHost) {
+        if (app.undoStack.length === 0) {
+          showToast(tr('nothingUndo'));
+          return;
+        }
+        if (app.p2pPeers.size === 0) {
+          performUndo();
+          broadcastStateSync();
+          return;
+        }
+        app.pendingP2PUndoFromHost = true;
+        app.transport.broadcast({ type: 'undo_request', fromSeat: app.mySeat });
+        showToast(tr('undoRequestTitle'));
+        return;
+      }
+      if (!app.p2pCanUndo) {
+        showToast(tr('nothingUndo'));
+        return;
+      }
+      app.transport.sendTo(app.transport.hostPeerId, { type: 'undo_request', fromSeat: app.mySeat });
+      showToast(tr('undoRequestTitle'));
       return;
     }
-    if (app.mode === 'p2p' && app.transport) {
-      app.transport.broadcast({ type: 'undo_request', fromSeat: app.mySeat });
-      showToast(tr('undoRequestTitle'));
+    if (app.undoStack.length === 0) {
+      showToast(tr('nothingUndo'));
       return;
     }
     if (app.mode === 'local' && countHumanSeats() >= 2) {
@@ -675,9 +701,11 @@
     performUndo();
   }
 
-  function openUndoConsentDialog(responderSeat, onAccept) {
+  function openUndoConsentDialog(responderSeat, onAccept, onDecline) {
     app.pendingUndoReq = onAccept;
-    $('undoReqDesc').textContent = tr('undoRequestDesc', { name: seatLabel(app.activeHumanSeat) });
+    app.pendingUndoOnDecline = onDecline || null;
+    const reqName = (app.mode === 'p2p') ? seatLabel(responderSeat) : seatLabel(app.activeHumanSeat);
+    $('undoReqDesc').textContent = tr('undoRequestDesc', { name: reqName });
     $('undoReqDialog').showModal();
   }
 
@@ -793,6 +821,7 @@
     if (!st) return null;
     st.roomCode = app.roomCode;
     st.spectatorCount = app.spectatorCount;
+    st.canUndo = !isSpectator && app.undoStack.length > 0;
     return st;
   }
 
@@ -836,6 +865,7 @@
     app.cryptoProofOk = raw.cryptoProofOk;
     app.cryptoVerified = raw.cryptoProofOk !== null && raw.cryptoProofOk !== undefined;
     app.spectatorCount = Number(raw.spectatorCount) || 0;
+    app.p2pCanUndo = Boolean(raw.canUndo);
     app.game = {
       rules,
       numPlayers: n,
@@ -874,6 +904,9 @@
   function closeTransport() {
     clearTimers();
     app.pendingUndoReq = null;
+    app.pendingUndoOnDecline = null;
+    app.pendingP2PUndoFromHost = false;
+    app.p2pCanUndo = false;
     app.controllerEpoch += 1;
     for (const [, t] of app.reconnectTimers) clearTimeout(t);
     app.reconnectTimers.clear();
@@ -997,15 +1030,34 @@
           const senderSeat = app.p2pPeers.get(fromPeer);
           if (msg.type === 'action_bid' && Number.isInteger(senderSeat) && senderSeat === msg.seat) {
             if (msg.roundIndex !== undefined && app.game && msg.roundIndex !== app.game.roundIndex) return;
-            applyBid(msg.seat, msg.bid, true, msg);
+            applyBid(msg.seat, msg.bid, true, Object.assign({}, msg, { fromPeerHuman: true }));
           } else if (msg.type === 'action_play' && Number.isInteger(senderSeat) && senderSeat === msg.seat) {
             if (msg.roundIndex !== undefined && app.game && msg.roundIndex !== app.game.roundIndex) return;
-            applyPlay(msg.seat, msg.card, true, msg);
+            applyPlay(msg.seat, msg.card, true, Object.assign({}, msg, { fromPeerHuman: true }));
           } else if (msg.type === 'undo_request' && Number.isInteger(senderSeat)) {
-            openUndoConsentDialog(senderSeat, () => {
+            if (app.undoStack.length === 0) {
+              app.transport.sendTo(fromPeer, { type: 'undo_decline', seat: 0 });
+              return;
+            }
+            openUndoConsentDialog(
+              senderSeat,
+              () => {
+                performUndo();
+                broadcastStateSync();
+              },
+              () => {
+                if (app.transport) app.transport.sendTo(fromPeer, { type: 'undo_decline', seat: 0 });
+              }
+            );
+          } else if (msg.type === 'undo_accept' && Number.isInteger(senderSeat)) {
+            if (app.pendingP2PUndoFromHost && app.undoStack.length > 0) {
+              app.pendingP2PUndoFromHost = false;
               performUndo();
               broadcastStateSync();
-            });
+            }
+          } else if (msg.type === 'undo_decline' && Number.isInteger(senderSeat)) {
+            app.pendingP2PUndoFromHost = false;
+            showToast(tr('undoDeclined'));
           } else if (msg.type === 'handover_to_ai' && Number.isInteger(senderSeat)) {
             app.seatTypes[senderSeat] = 'ai';
             app.controllerEpoch += 1;
@@ -1015,9 +1067,17 @@
             scheduleNextStep();
           }
         } else if (msg.type === 'undo_request' && !app.spectating) {
-          openUndoConsentDialog(0, () => {
-            app.transport.sendTo(app.transport.hostPeerId, { type: 'undo_accept', seat: app.mySeat });
-          });
+          openUndoConsentDialog(
+            Number.isInteger(msg.fromSeat) ? msg.fromSeat : 0,
+            () => {
+              if (app.transport) app.transport.sendTo(app.transport.hostPeerId, { type: 'undo_accept', seat: app.mySeat });
+            },
+            () => {
+              if (app.transport) app.transport.sendTo(app.transport.hostPeerId, { type: 'undo_decline', seat: app.mySeat });
+            }
+          );
+        } else if (msg.type === 'undo_decline' && !app.spectating) {
+          showToast(tr('undoDeclined'));
         }
       }
     });
@@ -1366,7 +1426,11 @@
           showToast(tr('needLeadMsg', { s: suitSym(C.getLeadSuit(g.currentTrick)) }));
           return;
         }
-        app.selectedCard = app.selectedCard === c ? null : c;
+        if (app.selectedCard === c) {
+          applyPlay(g.turn, c, false);
+          return;
+        }
+        app.selectedCard = c;
         renderHand();
         renderActionButtons();
       });
@@ -1377,7 +1441,7 @@
   function renderActionButtons() {
     const g = app.game;
     // Update shared toolbar buttons BEFORE any early return
-    const canUndo = app.undoStack.length > 0 && !app.spectating;
+    const canUndo = ((app.mode === 'p2p' && !app.isHost) ? app.p2pCanUndo : app.undoStack.length > 0) && !app.spectating;
     const canRedo = app.redoStack.length > 0 && !app.spectating;
     for (const id of ['undoBtn', 'mUndoBtn']) if ($(id)) $(id).disabled = !canUndo;
     for (const id of ['redoBtn', 'mRedoBtn']) if ($(id)) $(id).disabled = !canRedo;
@@ -1386,32 +1450,44 @@
       if (btn) btn.setAttribute('aria-pressed', String(app.evalOn));
     }
 
+    const actionsRow = $('handActions');
     const playBtn = $('actionBtn');
     const hintBtn = $('hintBtn');
+    const bidHintBtn = $('bidHintBtn');
     const clearBtn = $('clearSelBtn');
     const sortBtn = $('sortBtn');
     if (sortBtn) sortBtn.textContent = app.sortMode === 'suit' ? tr('sortSuit') : tr('sortRank');
 
     if (!g) {
+      if (actionsRow) actionsRow.hidden = false;
       playBtn.disabled = true;
       hintBtn.disabled = true;
-      clearBtn.disabled = true;
+      if (bidHintBtn) bidHintBtn.disabled = true;
+      if (clearBtn) clearBtn.disabled = true;
       return;
     }
 
     const myTurn = isMyTurn();
     if (g.phase === 'round_end' || g.phase === 'match_end') {
+      if (actionsRow) actionsRow.hidden = false;
       playBtn.disabled = false;
       playBtn.textContent = g.phase === 'match_end' ? tr('newMatch') : tr('nextRound');
       hintBtn.disabled = true;
-      clearBtn.disabled = true;
+      if (bidHintBtn) bidHintBtn.disabled = true;
+      if (clearBtn) clearBtn.disabled = true;
       return;
     }
 
+    // Phase-aware action bar: during bidding let #bidPanel own the bottom focus
+    const hideForBidding = myTurn && g.phase === 'bidding' && app.curtainSeat === null;
+    if (actionsRow) actionsRow.hidden = hideForBidding;
+
     playBtn.textContent = tr('play');
     playBtn.disabled = !(myTurn && g.phase === 'playing' && app.selectedCard !== null);
-    hintBtn.disabled = !(myTurn && (g.phase === 'bidding' || g.phase === 'playing'));
-    clearBtn.disabled = app.selectedCard === null;
+    const hintOk = myTurn && (g.phase === 'bidding' || g.phase === 'playing');
+    hintBtn.disabled = !hintOk;
+    if (bidHintBtn) bidHintBtn.disabled = !(myTurn && g.phase === 'bidding');
+    if (clearBtn) clearBtn.disabled = app.selectedCard === null;
 
     const ph = $('phaseHint');
     if (ph) {
@@ -1438,6 +1514,11 @@
       pts.textContent = String(v);
       row.append(nm, pts);
       grid.appendChild(row);
+    }
+    const statsEl = $('scoreStatsLine');
+    if (statsEl) {
+      const bucket = (app.mode === 'solo' && countHumanSeats() === 1) ? app.stats.solo : app.stats.multi;
+      statsEl.textContent = tr('statsSummary', { w: bucket.wins || 0, m: bucket.matches || 0, b: bucket.bestScore || 0 });
     }
   }
 
@@ -1477,15 +1558,17 @@
     const played = new Set(C.computePlayedCards(g.completedTricks, g.currentTrick));
     const mine = new Set((!blindBid && vs >= 0 && Array.isArray(g.hands[vs])) ? g.hands[vs].filter(c => c >= 0) : []);
     // In blind 1-card bidding, visible opponent cards are known public!
-    let visibleOppCount = 0;
+    const oppVisible = new Set();
     if (blindBid && vs >= 0) {
       for (let s = 0; s < g.numPlayers; s++) {
-        if (s !== vs && g.hands[s]?.[0] >= 0) visibleOppCount += 1;
+        if (s !== vs && g.hands[s]?.[0] >= 0) oppVisible.add(g.hands[s][0]);
       }
     }
+    const lgOpp = $('lgOppItem');
+    if (lgOpp) lgOpp.hidden = oppVisible.size === 0;
     const trumpFlip = (g.trumpCard !== null && g.trumpCard >= 0) ? g.trumpCard : -1;
     const hasFlip = trumpFlip >= 0 ? 1 : 0;
-    const unseenCount = Math.max(0, 52 - played.size - mine.size - visibleOppCount - (hasFlip && !played.has(trumpFlip) && !mine.has(trumpFlip) ? 1 : 0));
+    const unseenCount = Math.max(0, 52 - played.size - mine.size - oppVisible.size - (hasFlip && !played.has(trumpFlip) && !mine.has(trumpFlip) && !oppVisible.has(trumpFlip) ? 1 : 0));
 
     $('trackerSummary').textContent = vs >= 0
       ? tr('trackerStats', { p: played.size, m: mine.size, f: hasFlip, u: unseenCount })
@@ -1529,6 +1612,7 @@
         if (isTrump) cls += ' trump-cell';
         if (played.has(cid)) cls += ' played';
         else if (mine.has(cid)) cls += ' mine';
+        else if (oppVisible.has(cid)) cls += ' opp-visible';
         else if (cid === trumpFlip) cls += ' trump-flip';
         else cls += ' unseen';
         cell.className = cls;
@@ -1600,6 +1684,9 @@
     const ol = $('moveLog');
     ol.replaceChildren();
     if (!g) return;
+    const trickByNo = new Map(g.completedTricks.map(t => [t.trickNo, t]));
+    const emittedTricks = new Set();
+    const trickPlayCounts = new Map();
     for (const act of g.actionLog) {
       const li = document.createElement('li');
       const sp = document.createElement('span');
@@ -1607,12 +1694,24 @@
       sp.textContent = seatLabel(act.seat);
       if (act.type === 'bid') {
         li.append(sp, document.createTextNode(`${tr('evalBidHeader', { b: act.bid })}`));
+        ol.appendChild(li);
       } else {
         li.append(sp, document.createTextNode(`${PC.cardLabel(act.card)} (T${act.trickNo})`));
+        ol.appendChild(li);
+        const cnt = (trickPlayCounts.get(act.trickNo) || 0) + 1;
+        trickPlayCounts.set(act.trickNo, cnt);
+        const doneTrick = trickByNo.get(act.trickNo);
+        if (doneTrick && cnt >= g.numPlayers && !emittedTricks.has(act.trickNo)) {
+          emittedTricks.add(act.trickNo);
+          const tLi = document.createElement('li');
+          tLi.className = 'log-trick';
+          tLi.textContent = `T${doneTrick.trickNo}: ${tr('trickWin', { name: seatLabel(doneTrick.winner) })}`;
+          ol.appendChild(tLi);
+        }
       }
-      ol.appendChild(li);
     }
     for (const t of g.completedTricks) {
+      if (emittedTricks.has(t.trickNo)) continue;
       const li = document.createElement('li');
       li.className = 'log-trick';
       li.textContent = `T${t.trickNo}: ${tr('trickWin', { name: seatLabel(t.winner) })}`;
@@ -2005,9 +2104,10 @@
       }
     });
 
-    $('hintBtn').addEventListener('click', () => {
+    const handleHint = () => {
       const g = app.game;
       if (!g || !isMyTurn()) { showToast(tr('noHintAvail')); return; }
+      if (!evalAllowedForSeat(g.turn)) { showToast(tr('evalLocked')); return; }
       const vis = C.createVisibleState(g, g.turn);
       if (g.phase === 'bidding') {
         const res = AI.evaluateBids(vis, 5);
@@ -2022,7 +2122,9 @@
         renderActionButtons();
         showToast(tr('hintApplied', { c: PC.cardLabel(res.bestCard) }));
       }
-    });
+    };
+    $('hintBtn').addEventListener('click', handleHint);
+    if ($('bidHintBtn')) $('bidHintBtn').addEventListener('click', handleHint);
 
     $('puzzleHintBtn').addEventListener('click', () => {
       if (app.activePuzzle) showToast(tr(app.activePuzzle.hintKey));
@@ -2035,11 +2137,13 @@
       renderActionButtons();
     });
 
-    $('clearSelBtn').addEventListener('click', () => {
-      app.selectedCard = null;
-      renderHand();
-      renderActionButtons();
-    });
+    if ($('clearSelBtn')) {
+      $('clearSelBtn').addEventListener('click', () => {
+        app.selectedCard = null;
+        renderHand();
+        renderActionButtons();
+      });
+    }
 
     for (const id of ['undoBtn', 'mUndoBtn']) $(id).addEventListener('click', handleUndo);
     for (const id of ['redoBtn', 'mRedoBtn']) $(id).addEventListener('click', handleForward);
@@ -2051,7 +2155,28 @@
         if (app.evalOn) openEvalView();
       });
     }
-    for (const id of ['newRoundBtn', 'mNewBtn']) $(id).addEventListener('click', () => startNewMatch());
+
+    const clearNewConfirm = () => {
+      app.confirmNewUntil = 0;
+      clearTimeout(app.confirmNewTimer);
+      app.confirmNewTimer = null;
+      for (const id of ['newRoundBtn', 'mNewBtn']) $(id)?.classList.remove('confirm-armed');
+    };
+    const requestNewMatch = () => {
+      const g = app.game;
+      const inProgress = Boolean(g && !app.activePuzzle && g.phase !== 'match_end' && (g.actionLog.length > 0 || g.roundIndex > 0));
+      if (inProgress && Date.now() > app.confirmNewUntil) {
+        app.confirmNewUntil = Date.now() + 4000;
+        for (const id of ['newRoundBtn', 'mNewBtn']) $(id)?.classList.add('confirm-armed');
+        showToast(tr('confirmNewMatch'));
+        clearTimeout(app.confirmNewTimer);
+        app.confirmNewTimer = setTimeout(clearNewConfirm, 4050);
+        return;
+      }
+      clearNewConfirm();
+      startNewMatch();
+    };
+    for (const id of ['newRoundBtn', 'mNewBtn']) $(id).addEventListener('click', requestNewMatch);
     $('resultNextBtn').addEventListener('click', () => startNextRound());
     $('resultReplayBtn').addEventListener('click', () => {
       app.replayActive = true;
@@ -2060,10 +2185,33 @@
       else switchSideTab('record');
     });
 
+    const clearResetConfirm = () => {
+      app.confirmResetUntil = 0;
+      clearTimeout(app.confirmResetTimer);
+      app.confirmResetTimer = null;
+      $('resetScoreBtn')?.classList.remove('confirm-armed');
+    };
     $('resetScoreBtn').addEventListener('click', () => {
+      if (Date.now() > app.confirmResetUntil) {
+        app.confirmResetUntil = Date.now() + 4000;
+        $('resetScoreBtn')?.classList.add('confirm-armed');
+        showToast(tr('confirmResetScores'));
+        clearTimeout(app.confirmResetTimer);
+        app.confirmResetTimer = setTimeout(clearResetConfirm, 4050);
+        return;
+      }
+      clearResetConfirm();
       app.stats = defaultStats();
+      if (app.game && Array.isArray(app.game.matchScores)) {
+        app.game.matchScores = new Array(app.game.numPlayers).fill(0);
+        if (Array.isArray(app.game.startMatchScores)) {
+          app.game.startMatchScores = new Array(app.game.numPlayers).fill(0);
+        }
+        if (app.mode === 'p2p' && app.isHost) broadcastStateSync();
+      }
       persist();
       showToast(tr('scoreCleared'));
+      renderSeats();
       renderScoreboard();
     });
 
@@ -2121,11 +2269,15 @@
       $('undoReqDialog').close();
       const fn = app.pendingUndoReq;
       app.pendingUndoReq = null;
+      app.pendingUndoOnDecline = null;
       if (fn) fn();
     });
     $('undoDeclineBtn').addEventListener('click', () => {
       $('undoReqDialog').close();
+      const fn = app.pendingUndoOnDecline;
       app.pendingUndoReq = null;
+      app.pendingUndoOnDecline = null;
+      if (fn) fn();
       showToast(tr('undoDeclined'));
     });
 
@@ -2153,7 +2305,8 @@
       $('playerCountSelect').value = String(app.rules.numPlayers);
       $('assistPolicySelect').value = app.assistPolicy;
       $('rLadderMode').value = app.rules.ladderMode;
-      $('rMaxCap').value = String(app.rules.maxCap === 13 ? 13 : (app.rules.maxCap >= 10 ? 10 : 7));
+      const capVal = [5, 7, 10, 13].includes(app.rules.maxCap) ? app.rules.maxCap : (app.rules.maxCap >= 10 ? 10 : 7);
+      $('rMaxCap').value = String(capVal);
       $('rScoringMode').value = app.rules.scoringMode;
       $('rHookRule').checked = app.rules.hookRule;
       $('rBlindOneCard').checked = app.rules.blindOneCard;
@@ -2207,8 +2360,16 @@
     });
 
     $('applyModeBtn').addEventListener('click', () => {
+      if (draftMode === 'p2p') {
+        if (app.mode === 'p2p' && app.roomCode) {
+          $('modeDialog').close();
+          return;
+        }
+        $('createRoomBtn').click();
+        return;
+      }
       const n = Math.max(3, Math.min(6, Number($('playerCountSelect').value) || 4));
-      app.mode = draftMode === 'p2p' ? 'solo' : draftMode;
+      app.mode = draftMode;
       const ens = ensureSeatArrays(n, draftTypes, draftLevels);
       app.seatTypes = ens.types;
       app.aiLevels = ens.levels;

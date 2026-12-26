@@ -568,6 +568,12 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
   text-overflow: ellipsis;
 }
 .mini-tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.confirm-armed {
+  border-color: var(--crimson) !important;
+  background: #fcebe9 !important;
+  color: #8c2319 !important;
+  box-shadow: 0 0 0 2px rgba(184, 50, 39, 0.28);
+}
 
 /* Right Column Sidebar */
 .pane-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
@@ -670,6 +676,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
 .sb-pts { font-weight: 800; color: var(--accent); }
 .sb-pts.neg { color: var(--crimson); }
 .score-scope-note { margin-top: 4px; font-size: 0.68rem; color: var(--muted); }
+.score-stats-line { margin-top: 2px; font-size: 0.68rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 
 /* Tracker Matrix */
 .tracker-summary { font-size: 0.68rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -689,6 +696,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
 .lg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--line); }
 .lg-dot.unseen { background: #fff; border-color: #2c2a26; }
 .lg-dot.mine { background: #d9eee2; border-color: #2f7a53; }
+.lg-dot.opp-visible { background: #f3e0f7; border-color: #8c3d99; }
 .lg-dot.trump { background: #fdf1d4; border-color: #b58420; }
 .lg-dot.played { background: #e3ded3; border-color: #c2bba8; opacity: 0.55; }
 
@@ -704,6 +712,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
 .dm-cell { border: 1px solid var(--line); background: #fff; }
 .dm-cell.unseen { border-color: #9e9684; }
 .dm-cell.mine { background: #d9eee2; border-color: #387556; }
+.dm-cell.opp-visible { background: #f3e0f7; border-color: #8c3d99; color: #5a1c66; }
 .dm-cell.trump-flip { background: #fdf0cc; border: 1.5px solid #c99733; color: #6e4800; }
 .dm-cell.trump-cell:not(.played):not(.mine):not(.trump-flip) { background: #fdf8e8; border-color: #d6b25e; }
 .dm-cell.played { background: #eae5d9; border-color: #ddd6c7; opacity: 0.34; text-decoration: line-through; }
@@ -850,12 +859,13 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
 
 /* Mobile <= 959px: Full-Viewport Table + 4 Lightweight Bottom Tabs (0px horizontal overflow) */
 @media (max-width: 959px) {
-  .topbar { flex-wrap: wrap; padding: 4px 8px 6px; gap: 4px; }
-  .brand-row { width: 100%; justify-content: flex-start; gap: 6px; }
-  .app-title { font-size: 0.98rem; }
-  .top-controls { width: 100%; justify-content: space-between; }
-  .level-select { flex: 0 0 auto; min-width: 70px; }
-  .lang-select { flex: 1 1 auto; min-width: 7.4rem; white-space: nowrap; }
+  .topbar { flex-wrap: nowrap; padding: 4px 8px 6px; gap: 6px; }
+  .brand-row { flex: 1 1 auto; width: auto; justify-content: flex-start; gap: 5px; }
+  .app-title { font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; }
+  .mode-badge { display: none; }
+  .top-controls { width: auto; flex-shrink: 0; gap: 4px; }
+  .level-select { flex: 0 0 auto; min-width: 64px; height: 38px; padding: 0 6px; font-size: 0.8rem; }
+  .icon-btn { width: 38px; height: 38px; min-width: 38px; }
 
   .workspace { grid-template-columns: minmax(0, 1fr); padding: 4px 6px 6px; gap: 0; }
   .pane-side { display: none; }
@@ -885,6 +895,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
   .dm-head, .dm-suit, .dm-cell { font-size: 0.60rem; min-height: 22px; }
   .mobile-tabs { display: grid; }
   .mobile-quick-bar { display: flex; }
+  .mini-tool-btn { min-height: var(--tap-min); font-size: 0.7rem; padding: 0 3px; }
 
   .table-felt { padding: 6px; border-radius: 10px; gap: 4px; }
   .meta-pill { font-size: 0.66rem; padding: 1px 6px; }
@@ -898,7 +909,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
   .center-arena { min-height: 128px; padding: 5px; }
   .trick-play-card { width: 46px; height: 65px; }
   .trump-card-mini { width: 26px; height: 37px; }
-  .bid-btn { min-width: 36px; min-height: 36px; font-size: 0.78rem; padding: 0 3px; flex: 1 1 36px; }
+  .bid-btn { min-width: 44px; min-height: 44px; font-size: 0.82rem; padding: 0 4px; flex: 1 1 44px; }
 
   .player-hand { flex-wrap: wrap; align-content: flex-end; justify-content: center; min-height: 98px; padding: 8px 2px 2px; row-gap: 4px; overflow-x: hidden; }
   .card-btn { width: 52px; height: 74px; margin-left: -10px; }
@@ -923,11 +934,10 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Oh Hell Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
-        <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5l5 5-5 5"/>
@@ -978,6 +988,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
             <div class="bid-head">
               <strong id="bidPrompt" data-text="chooseBid">Choose your bid</strong>
               <span id="bidSubInfo" class="bid-sub"></span>
+              <button id="bidHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
             </div>
             <div id="bidButtons" class="bid-grid"></div>
           </div>
@@ -998,11 +1009,10 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
             <div id="playerHand" class="player-hand" role="group" aria-label="Your hand"></div>
 
             <!-- Action Row -->
-            <div class="hand-actions">
+            <div id="handActions" class="hand-actions">
               <button id="actionBtn" type="button" class="act-btn primary" data-text="play">Play</button>
               <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
               <button id="sortBtn" type="button" class="act-btn" data-text="sortSuit">By Suit</button>
-              <button id="clearSelBtn" type="button" class="act-btn subtle" data-text="deselect">Clear</button>
             </div>
           </div>
 
@@ -1057,6 +1067,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
           </div>
           <div id="scoreboardGrid" class="player-sb-grid"></div>
           <div class="score-scope-note" id="scoreScopeNote"></div>
+          <div class="score-stats-line" id="scoreStatsLine" dir="ltr"></div>
         </section>
 
         <!-- Desktop Side-Pane Tab Bar -->
@@ -1076,6 +1087,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
           <div class="tracker-legend">
             <span class="lg-item"><i class="lg-dot unseen"></i><span data-text="trackerLegendUnseen">Unseen</span></span>
             <span class="lg-item"><i class="lg-dot mine"></i><span data-text="trackerLegendMine">In hand</span></span>
+            <span class="lg-item" id="lgOppItem" hidden><i class="lg-dot opp-visible"></i><span data-text="trackerLegendOpp">Forehead</span></span>
             <span class="lg-item"><i class="lg-dot trump"></i><span data-text="trackerLegendTrump">Trump flip</span></span>
             <span class="lg-item"><i class="lg-dot played"></i><span data-text="trackerLegendPlayed">Played</span></span>
           </div>
@@ -1178,7 +1190,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
           </select>
         </div>
         <div id="p2pLobbyBox" class="p2p-box" hidden>
-          <p class="hint-note" data-text="p2pCryptoNote">Zero-trust Mental Poker (SRA): private deal + public trump flip + post-round proof verification. AI seats run transparently on the host device.</p>
+          <p class="hint-note" data-text="p2pCryptoNote">Host-isolated deal with 257-bit SRA verification: private hands + public trump flip + post-round proof check. AI seats run transparently on the host device.</p>
           <div class="p2p-row">
             <button id="createRoomBtn" type="button" class="act-btn primary" data-text="createRoom">Create Room</button>
             <input id="joinRoomInput" class="text-input room-input" type="text" maxlength="4" placeholder="ABCD" aria-label="Room code">
@@ -1221,6 +1233,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
           </label>
           <label class="field-check"><span data-text="ruleMaxCap">Peak hand size</span>
             <select id="rMaxCap" class="ctrl-select">
+              <option value="5" data-text="ruleCap5">5 cards</option>
               <option value="7" data-text="ruleCap7">7 cards</option>
               <option value="10" data-text="ruleCap10">10 cards (clamped)</option>
               <option value="13" data-text="ruleCap13">Max / 13 NT (4P)</option>
@@ -1316,6 +1329,9 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
       <section class="help-pref">
         <h3 data-text="appearance">Appearance</h3>
         <div class="rules-grid">
+          <label class="field-check"><span data-text="language">Language</span>
+            <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+          </label>
           <label class="field-check"><span data-text="feltTheme">Table felt</span>
             <select id="helpFeltSelect" class="ctrl-select">
               <option value="pine" data-text="feltPine">Pine Green</option>
@@ -1364,7 +1380,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
-        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=oh-hell&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / wish ↗</a>
+        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=oh-hell&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / wish ↗</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
@@ -1385,7 +1401,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1503,6 +1519,7 @@ const _baseEn = {
   "trackerBidProgress": "Bids vs Tricks Won",
   "trackerLegendUnseen": "Unseen",
   "trackerLegendMine": "In hand",
+  "trackerLegendOpp": "Forehead",
   "trackerLegendTrump": "Trump flip",
   "trackerLegendPlayed": "Played",
   "trackerStats": "Played {p} · Hand {m} · Flip {f} · Out {u}",
@@ -1542,7 +1559,7 @@ const _baseEn = {
   "assistOff": "Off",
   "assistAll": "All players",
   "assistSeat0": "Seat 1 only",
-  "p2pCryptoNote": "Zero-trust Mental Poker (SRA): private deal + public trump flip + post-round proof verification. AI seats run transparently on the host device.",
+  "p2pCryptoNote": "Host-isolated deal with 257-bit SRA verification: private hands + public trump flip + post-round proof check. AI seats run transparently on the host device.",
   "createRoom": "Create Room",
   "joinRoom": "Join",
   "spectate": "Spectate",
@@ -1553,9 +1570,9 @@ const _baseEn = {
   "disconnect": "Close Room",
   "roomCreated": "Room {r} ready",
   "hostAiLabel": "Host runs AI seats",
-  "cryptoVerifiedOk": "SRA verified ✓",
+  "cryptoVerifiedOk": "Host SRA verified ✓",
   "cryptoVerifiedFail": "SRA mismatch!",
-  "cryptoPending": "SRA active",
+  "cryptoPending": "Host SRA active",
   "specCount": "Specs: {n}/8",
   "spectatorFull": "Spectator limit (8) reached.",
   "peerDisconnected": "Player disconnected — holding seat 90s.",
@@ -1574,6 +1591,7 @@ const _baseEn = {
   "ladder1max": "1 → Max (Ascending)",
   "ladder51": "5 → 1 (Quick 5 rounds)",
   "ruleMaxCap": "Peak hand size",
+  "ruleCap5": "5 cards",
   "ruleCap7": "7 cards",
   "ruleCap10": "10 cards (clamped)",
   "ruleCap13": "Max / 13 NT (4P)",
@@ -1615,14 +1633,17 @@ const _baseEn = {
   "helpBlind": "<strong>1-Card Forehead Variant:</strong> When enabled in ☰ Mode, players cannot see their own single card during bidding—only opponents' cards and the public trump—before flipping cards to play.",
   "helpUndo": "<strong>Undo &amp; Forward:</strong> Playing against AI always accepts undo immediately. Between human players (Pass &amp; Play / P2P), undo sends a request that the opponent can accept or decline.",
   "helpEval": "<strong>◎ Eval &amp; Tracker:</strong> The 4×13 tracker pins the active trump suit at the top, shows exposed voids, flipped trump, and whether the table is overbid or underbid. Eval uses only visible info and your own hand.",
-  "helpCrypto": "<strong>Zero-Trust P2P (SRA):</strong> Online rooms use 257-bit commutative Mental Poker encryption for private hands and public trump flips, with post-round proof verification. Spectators see sanitized public info only.",
+  "helpCrypto": "<strong>Host-Isolated P2P (SRA Verification):</strong> Online rooms run 257-bit commutative Mental Poker (SRA) deal verification on the host and deliver isolated per-seat state to each player. Spectators receive sanitized public info only.",
   "helpLeisure": "<strong>Free Casual Play:</strong> Virtual points only. Zero real money, deposits, or gambling. All progress stays in your browser storage.",
   "fatalTitle": "Unexpected error",
   "resetAndReload": "Reset & Refresh",
   "reloadOnly": "Refresh",
   "needLeadMsg": "Follow {s} suit!",
   "roundSavedNote": "Puzzle mode does not modify saved stats.",
-  "scoreCleared": "Saved scores reset.",
+  "scoreCleared": "Match & saved scores reset.",
+  "confirmNewMatch": "Tap New again to restart match.",
+  "confirmResetScores": "Tap Reset again to clear scores.",
+  "statsSummary": "{w}W / {m}G · Best {b}",
   "modeApplied": "Settings applied.",
   "noHintAvail": "No hint right now.",
   "hintApplied": "Suggested: {c}",
@@ -1655,8 +1676,8 @@ const _baseEn = {
   "pz9Desc": "10 + bid² scoring with ♥A ♥K ♥Q ♥J in a 5-card round.",
   "pz9Hint": "Compare the expected payoff of safe 4 (26 pts) vs risky 5 (35 pts).",
   "pz10Title": "10. No-Trump Squeeze",
-  "pz10Desc": "No Trump endgame: ♠A ♣2 left, bid 1 won 0.",
-  "pz10Hint": "Cash ♠A first and then duck ♣2 under opponents' clubs."
+  "pz10Desc": "No Trump endgame: ♠A ♥Q left, bid 1 won 0.",
+  "pz10Hint": "Cash ♠A first, then yield ♥Q — leading ♥Q first strands ♠A for 0 tricks!"
 };
 
 const _overrides = {
@@ -1772,6 +1793,7 @@ const _overrides = {
     "trackerBidProgress": "叫墩與已吃進度",
     "trackerLegendUnseen": "未知",
     "trackerLegendMine": "手牌",
+    "trackerLegendOpp": "額頭牌",
     "trackerLegendTrump": "翻王",
     "trackerLegendPlayed": "已出",
     "trackerStats": "已出 {p} · 手牌 {m} · 翻王 {f} · 場外 {u}",
@@ -1811,7 +1833,7 @@ const _overrides = {
     "assistOff": "關閉",
     "assistAll": "全員開啟",
     "assistSeat0": "僅限座位 1",
-    "p2pCryptoNote": "零信任 Mental Poker（SRA 加密）：私密發牌＋公開翻王牌＋局後驗牌。AI 座位由房主端代算並透明標示。",
+    "p2pCryptoNote": "房主隔離發牌＋257-bit SRA 驗牌：各座位僅收自身手牌＋公開翻王＋局後驗牌。AI 座位由房主端代算並透明標示。",
     "createRoom": "建立房間",
     "joinRoom": "加入",
     "spectate": "觀戰",
@@ -1822,9 +1844,9 @@ const _overrides = {
     "disconnect": "關閉房間",
     "roomCreated": "房號 {r} 已就緒",
     "hostAiLabel": "房主代跑 AI",
-    "cryptoVerifiedOk": "SRA 驗牌通過 ✓",
+    "cryptoVerifiedOk": "房主 SRA 驗牌 ✓",
     "cryptoVerifiedFail": "SRA 驗牌異常！",
-    "cryptoPending": "SRA 加密中",
+    "cryptoPending": "房主 SRA 驗證中",
     "specCount": "觀戰：{n}/8",
     "spectatorFull": "觀戰人數已達上限（8 人）。",
     "peerDisconnected": "對手斷線，保留 90 秒重連視窗。",
@@ -1843,6 +1865,7 @@ const _overrides = {
     "ladder1max": "1 → Max（只升）",
     "ladder51": "5 → 1（快局 5 輪）",
     "ruleMaxCap": "最高張數",
+    "ruleCap5": "5 張",
     "ruleCap7": "7 張",
     "ruleCap10": "10 張（依人數安全夾限）",
     "ruleCap13": "滿張／4人13張無王 NT",
@@ -1884,14 +1907,17 @@ const _overrides = {
     "helpBlind": "<strong>額頭牌盲叫（1 張輪開關）：</strong>開啟後在 1 張輪叫墩時，你看不到自己那 1 張牌，但看得到所有對手的牌與王牌！全員叫完再揭牌對決。",
     "helpUndo": "<strong>悔棋與前進：</strong>對電腦隨時無條件同意悔棋；真人之間（同機傳玩或線上 P2P）採「請求 → 接受／拒絕」。",
     "helpEval": "<strong>◎ 評估與記牌：</strong>4×13 矩陣將本輪王牌置頂高亮，標記翻王、已出、手牌與斷門，並顯示過叫／欠叫狀態。評估僅依據公開資訊與自身手牌。",
-    "helpCrypto": "<strong>零信任 P2P（SRA）：</strong>線上房採 257-bit 可交換加密發牌與翻王牌，局後公開金鑰驗牌；觀戰者絕不收到任何暗牌資訊。",
+    "helpCrypto": "<strong>房主隔離發牌（SRA 驗牌）：</strong>線上房由房主端執行 257-bit 可交換加密（SRA）發牌與局後驗牌，並隔離派發各座位私密手牌；觀戰者絕不收到任何暗牌資訊。",
     "helpLeisure": "<strong>純休閒零賭博：</strong>僅使用虛擬積分，無真錢、無儲值或兌換。所有紀錄只留存於本機瀏覽器。",
     "fatalTitle": "發生未預期錯誤",
     "resetAndReload": "重設設定並重整",
     "reloadOnly": "重新整理",
     "needLeadMsg": "必須跟 {s} 花色！",
     "roundSavedNote": "殘局練習不會覆寫本機戰績。",
-    "scoreCleared": "戰績已歸零。",
+    "scoreCleared": "本場與累計戰績已歸零。",
+    "confirmNewMatch": "再點一次「新一局」確認重開對局。",
+    "confirmResetScores": "再點一次「歸零」確認清空分數與戰績。",
+    "statsSummary": "{w} 勝 / {m} 場 · 最高 {b}",
     "modeApplied": "已套用新設定。",
     "noHintAvail": "目前無建議。",
     "hintApplied": "建議出：{c}",
@@ -1924,8 +1950,8 @@ const _overrides = {
     "pz9Desc": "10+bid² 制手握 ♥AKQJ 四張王牌。",
     "pz9Hint": "比較穩拿 4 墩（26 分）與衝 5 墩（35 分）的期望得分。",
     "pz10Title": "10. 無王牌 NT 終局",
-    "pz10Desc": "無王 NT 最後 2 墩，手握 ♠A ♣2，叫 1 吃 0。",
-    "pz10Hint": "先兌現 ♠A 再出 ♣2 躲在對手梅花底下！"
+    "pz10Desc": "無王 NT 最後 2 墩，手握 ♠A ♥Q，叫 1 吃 0。",
+    "pz10Hint": "先兌現 ♠A 再送掉 ♥Q——先出 ♥Q 會讓 ♠A 爛在手裡變 0 墩！"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -2019,6 +2045,7 @@ const _overrides = {
     "trackerBidProgress": "叫墩与已吃进度",
     "trackerLegendUnseen": "未知",
     "trackerLegendMine": "手牌",
+    "trackerLegendOpp": "額頭牌",
     "trackerLegendTrump": "翻王",
     "trackerLegendPlayed": "已出",
     "trackerStats": "已出 {p} · 手牌 {m} · 翻王 {f} · 场外 {u}",
@@ -4466,21 +4493,22 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       descKey: 'pz10Desc',
       hintKey: 'pz10Hint',
       build() {
-        // No Trump (NT) endgame squeeze (trumpCard=null, trumpSuit=-1), Seat 0 bid 2 won 1, 2 tricks left.
+        // No Trump (NT) endgame squeeze (trumpCard=null, trumpSuit=-1), Seat 0 bid 1 won 0, 2 tricks left.
+        // Must cash SA first then yield HQ; leading HQ first lets Seat 2 win HA and lead C5 to Seat 3's C7, stranding SA for 0 tricks!
         const st = createRound({
           rules: { numPlayers: 4, ladderMode: '1_max', maxCap: 13, scoringMode: 'standard', hookRule: true, blindOneCard: false },
           roundIndex: 1, k: 2, dealer: 3, matchScores: [12, 11, 10, 10],
           trumpCard: null, trumpSuit: -1,
           hands: [
-            parseList('SA C2'),
-            parseList('S5 CK'),
-            parseList('S9 CQ'),
-            parseList('SJ CJ')
+            parseList('SA HQ'),
+            parseList('S4 HK'),
+            parseList('C5 HA'),
+            parseList('C7 H3')
           ],
           puzzleId: 'p10-nt-squeeze'
         });
-        submitBid(st, 0, 1); submitBid(st, 1, 1); submitBid(st, 2, 0); submitBid(st, 3, 1);
-        return st; // Seat 0 leads SA (win) then ducks C2, or ducks C2 first? Compare in Eval!
+        submitBid(st, 0, 1); submitBid(st, 1, 1); submitBid(st, 2, 1); submitBid(st, 3, 1);
+        return st; // Seat 0 leads SA (1/1) then yields HQ to HK/HA; leading HQ first gets stranded for 0 tricks!
       }
     }
   ];
@@ -5425,9 +5453,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     lastCompletedTrick: null,
     replayActive: false,
     pendingUndoReq: null,
+    pendingUndoOnDecline: null,
     toastTimer: null,
     lastEval: null,
     scoreRecordedForMatch: false,
+    confirmNewUntil: 0,
+    confirmNewTimer: null,
+    confirmResetUntil: 0,
+    confirmResetTimer: null,
 
     // P2P / Mental Poker state
     transport: null,
@@ -5440,6 +5473,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     cryptoProofOk: null,
     reconnectTimers: new Map(),
     lastProofBundle: null,
+    pendingP2PUndoFromHost: false,
+    p2pCanUndo: false,
     controllerEpoch: 0,
     hostSyncSeq: 0,
     p2pSyncedSeq: -1,
@@ -5876,7 +5911,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       return true;
     }
 
-    if (!fromAiOrNet && app.mode !== 'p2p') pushUndoSnapshot();
+    if (!fromAiOrNet || (app.mode === 'p2p' && app.isHost && meta?.fromPeerHuman)) pushUndoSnapshot();
     const res = C.applyAction(g, {
       type: 'bid',
       seat,
@@ -5924,7 +5959,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       return true;
     }
 
-    if (!fromAiOrNet && app.mode !== 'p2p') pushUndoSnapshot();
+    if (!fromAiOrNet || (app.mode === 'p2p' && app.isHost && meta?.fromPeerHuman)) pushUndoSnapshot();
     const actRes = C.applyAction(g, {
       type: 'play',
       seat,
@@ -5979,13 +6014,32 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
   // ---- Undo / Forward Constitution ----
   function handleUndo() {
     if (!app.game || app.spectating) return;
-    if (app.undoStack.length === 0) {
-      showToast(tr('nothingUndo'));
+    if (app.mode === 'p2p' && app.transport) {
+      if (app.isHost) {
+        if (app.undoStack.length === 0) {
+          showToast(tr('nothingUndo'));
+          return;
+        }
+        if (app.p2pPeers.size === 0) {
+          performUndo();
+          broadcastStateSync();
+          return;
+        }
+        app.pendingP2PUndoFromHost = true;
+        app.transport.broadcast({ type: 'undo_request', fromSeat: app.mySeat });
+        showToast(tr('undoRequestTitle'));
+        return;
+      }
+      if (!app.p2pCanUndo) {
+        showToast(tr('nothingUndo'));
+        return;
+      }
+      app.transport.sendTo(app.transport.hostPeerId, { type: 'undo_request', fromSeat: app.mySeat });
+      showToast(tr('undoRequestTitle'));
       return;
     }
-    if (app.mode === 'p2p' && app.transport) {
-      app.transport.broadcast({ type: 'undo_request', fromSeat: app.mySeat });
-      showToast(tr('undoRequestTitle'));
+    if (app.undoStack.length === 0) {
+      showToast(tr('nothingUndo'));
       return;
     }
     if (app.mode === 'local' && countHumanSeats() >= 2) {
@@ -5996,9 +6050,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     performUndo();
   }
 
-  function openUndoConsentDialog(responderSeat, onAccept) {
+  function openUndoConsentDialog(responderSeat, onAccept, onDecline) {
     app.pendingUndoReq = onAccept;
-    $('undoReqDesc').textContent = tr('undoRequestDesc', { name: seatLabel(app.activeHumanSeat) });
+    app.pendingUndoOnDecline = onDecline || null;
+    const reqName = (app.mode === 'p2p') ? seatLabel(responderSeat) : seatLabel(app.activeHumanSeat);
+    $('undoReqDesc').textContent = tr('undoRequestDesc', { name: reqName });
     $('undoReqDialog').showModal();
   }
 
@@ -6114,6 +6170,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     if (!st) return null;
     st.roomCode = app.roomCode;
     st.spectatorCount = app.spectatorCount;
+    st.canUndo = !isSpectator && app.undoStack.length > 0;
     return st;
   }
 
@@ -6157,6 +6214,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     app.cryptoProofOk = raw.cryptoProofOk;
     app.cryptoVerified = raw.cryptoProofOk !== null && raw.cryptoProofOk !== undefined;
     app.spectatorCount = Number(raw.spectatorCount) || 0;
+    app.p2pCanUndo = Boolean(raw.canUndo);
     app.game = {
       rules,
       numPlayers: n,
@@ -6195,6 +6253,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
   function closeTransport() {
     clearTimers();
     app.pendingUndoReq = null;
+    app.pendingUndoOnDecline = null;
+    app.pendingP2PUndoFromHost = false;
+    app.p2pCanUndo = false;
     app.controllerEpoch += 1;
     for (const [, t] of app.reconnectTimers) clearTimeout(t);
     app.reconnectTimers.clear();
@@ -6318,15 +6379,34 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
           const senderSeat = app.p2pPeers.get(fromPeer);
           if (msg.type === 'action_bid' && Number.isInteger(senderSeat) && senderSeat === msg.seat) {
             if (msg.roundIndex !== undefined && app.game && msg.roundIndex !== app.game.roundIndex) return;
-            applyBid(msg.seat, msg.bid, true, msg);
+            applyBid(msg.seat, msg.bid, true, Object.assign({}, msg, { fromPeerHuman: true }));
           } else if (msg.type === 'action_play' && Number.isInteger(senderSeat) && senderSeat === msg.seat) {
             if (msg.roundIndex !== undefined && app.game && msg.roundIndex !== app.game.roundIndex) return;
-            applyPlay(msg.seat, msg.card, true, msg);
+            applyPlay(msg.seat, msg.card, true, Object.assign({}, msg, { fromPeerHuman: true }));
           } else if (msg.type === 'undo_request' && Number.isInteger(senderSeat)) {
-            openUndoConsentDialog(senderSeat, () => {
+            if (app.undoStack.length === 0) {
+              app.transport.sendTo(fromPeer, { type: 'undo_decline', seat: 0 });
+              return;
+            }
+            openUndoConsentDialog(
+              senderSeat,
+              () => {
+                performUndo();
+                broadcastStateSync();
+              },
+              () => {
+                if (app.transport) app.transport.sendTo(fromPeer, { type: 'undo_decline', seat: 0 });
+              }
+            );
+          } else if (msg.type === 'undo_accept' && Number.isInteger(senderSeat)) {
+            if (app.pendingP2PUndoFromHost && app.undoStack.length > 0) {
+              app.pendingP2PUndoFromHost = false;
               performUndo();
               broadcastStateSync();
-            });
+            }
+          } else if (msg.type === 'undo_decline' && Number.isInteger(senderSeat)) {
+            app.pendingP2PUndoFromHost = false;
+            showToast(tr('undoDeclined'));
           } else if (msg.type === 'handover_to_ai' && Number.isInteger(senderSeat)) {
             app.seatTypes[senderSeat] = 'ai';
             app.controllerEpoch += 1;
@@ -6336,9 +6416,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
             scheduleNextStep();
           }
         } else if (msg.type === 'undo_request' && !app.spectating) {
-          openUndoConsentDialog(0, () => {
-            app.transport.sendTo(app.transport.hostPeerId, { type: 'undo_accept', seat: app.mySeat });
-          });
+          openUndoConsentDialog(
+            Number.isInteger(msg.fromSeat) ? msg.fromSeat : 0,
+            () => {
+              if (app.transport) app.transport.sendTo(app.transport.hostPeerId, { type: 'undo_accept', seat: app.mySeat });
+            },
+            () => {
+              if (app.transport) app.transport.sendTo(app.transport.hostPeerId, { type: 'undo_decline', seat: app.mySeat });
+            }
+          );
+        } else if (msg.type === 'undo_decline' && !app.spectating) {
+          showToast(tr('undoDeclined'));
         }
       }
     });
@@ -6687,7 +6775,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
           showToast(tr('needLeadMsg', { s: suitSym(C.getLeadSuit(g.currentTrick)) }));
           return;
         }
-        app.selectedCard = app.selectedCard === c ? null : c;
+        if (app.selectedCard === c) {
+          applyPlay(g.turn, c, false);
+          return;
+        }
+        app.selectedCard = c;
         renderHand();
         renderActionButtons();
       });
@@ -6698,7 +6790,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
   function renderActionButtons() {
     const g = app.game;
     // Update shared toolbar buttons BEFORE any early return
-    const canUndo = app.undoStack.length > 0 && !app.spectating;
+    const canUndo = ((app.mode === 'p2p' && !app.isHost) ? app.p2pCanUndo : app.undoStack.length > 0) && !app.spectating;
     const canRedo = app.redoStack.length > 0 && !app.spectating;
     for (const id of ['undoBtn', 'mUndoBtn']) if ($(id)) $(id).disabled = !canUndo;
     for (const id of ['redoBtn', 'mRedoBtn']) if ($(id)) $(id).disabled = !canRedo;
@@ -6707,32 +6799,44 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       if (btn) btn.setAttribute('aria-pressed', String(app.evalOn));
     }
 
+    const actionsRow = $('handActions');
     const playBtn = $('actionBtn');
     const hintBtn = $('hintBtn');
+    const bidHintBtn = $('bidHintBtn');
     const clearBtn = $('clearSelBtn');
     const sortBtn = $('sortBtn');
     if (sortBtn) sortBtn.textContent = app.sortMode === 'suit' ? tr('sortSuit') : tr('sortRank');
 
     if (!g) {
+      if (actionsRow) actionsRow.hidden = false;
       playBtn.disabled = true;
       hintBtn.disabled = true;
-      clearBtn.disabled = true;
+      if (bidHintBtn) bidHintBtn.disabled = true;
+      if (clearBtn) clearBtn.disabled = true;
       return;
     }
 
     const myTurn = isMyTurn();
     if (g.phase === 'round_end' || g.phase === 'match_end') {
+      if (actionsRow) actionsRow.hidden = false;
       playBtn.disabled = false;
       playBtn.textContent = g.phase === 'match_end' ? tr('newMatch') : tr('nextRound');
       hintBtn.disabled = true;
-      clearBtn.disabled = true;
+      if (bidHintBtn) bidHintBtn.disabled = true;
+      if (clearBtn) clearBtn.disabled = true;
       return;
     }
 
+    // Phase-aware action bar: during bidding let #bidPanel own the bottom focus
+    const hideForBidding = myTurn && g.phase === 'bidding' && app.curtainSeat === null;
+    if (actionsRow) actionsRow.hidden = hideForBidding;
+
     playBtn.textContent = tr('play');
     playBtn.disabled = !(myTurn && g.phase === 'playing' && app.selectedCard !== null);
-    hintBtn.disabled = !(myTurn && (g.phase === 'bidding' || g.phase === 'playing'));
-    clearBtn.disabled = app.selectedCard === null;
+    const hintOk = myTurn && (g.phase === 'bidding' || g.phase === 'playing');
+    hintBtn.disabled = !hintOk;
+    if (bidHintBtn) bidHintBtn.disabled = !(myTurn && g.phase === 'bidding');
+    if (clearBtn) clearBtn.disabled = app.selectedCard === null;
 
     const ph = $('phaseHint');
     if (ph) {
@@ -6759,6 +6863,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       pts.textContent = String(v);
       row.append(nm, pts);
       grid.appendChild(row);
+    }
+    const statsEl = $('scoreStatsLine');
+    if (statsEl) {
+      const bucket = (app.mode === 'solo' && countHumanSeats() === 1) ? app.stats.solo : app.stats.multi;
+      statsEl.textContent = tr('statsSummary', { w: bucket.wins || 0, m: bucket.matches || 0, b: bucket.bestScore || 0 });
     }
   }
 
@@ -6798,15 +6907,17 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     const played = new Set(C.computePlayedCards(g.completedTricks, g.currentTrick));
     const mine = new Set((!blindBid && vs >= 0 && Array.isArray(g.hands[vs])) ? g.hands[vs].filter(c => c >= 0) : []);
     // In blind 1-card bidding, visible opponent cards are known public!
-    let visibleOppCount = 0;
+    const oppVisible = new Set();
     if (blindBid && vs >= 0) {
       for (let s = 0; s < g.numPlayers; s++) {
-        if (s !== vs && g.hands[s]?.[0] >= 0) visibleOppCount += 1;
+        if (s !== vs && g.hands[s]?.[0] >= 0) oppVisible.add(g.hands[s][0]);
       }
     }
+    const lgOpp = $('lgOppItem');
+    if (lgOpp) lgOpp.hidden = oppVisible.size === 0;
     const trumpFlip = (g.trumpCard !== null && g.trumpCard >= 0) ? g.trumpCard : -1;
     const hasFlip = trumpFlip >= 0 ? 1 : 0;
-    const unseenCount = Math.max(0, 52 - played.size - mine.size - visibleOppCount - (hasFlip && !played.has(trumpFlip) && !mine.has(trumpFlip) ? 1 : 0));
+    const unseenCount = Math.max(0, 52 - played.size - mine.size - oppVisible.size - (hasFlip && !played.has(trumpFlip) && !mine.has(trumpFlip) && !oppVisible.has(trumpFlip) ? 1 : 0));
 
     $('trackerSummary').textContent = vs >= 0
       ? tr('trackerStats', { p: played.size, m: mine.size, f: hasFlip, u: unseenCount })
@@ -6850,6 +6961,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
         if (isTrump) cls += ' trump-cell';
         if (played.has(cid)) cls += ' played';
         else if (mine.has(cid)) cls += ' mine';
+        else if (oppVisible.has(cid)) cls += ' opp-visible';
         else if (cid === trumpFlip) cls += ' trump-flip';
         else cls += ' unseen';
         cell.className = cls;
@@ -6921,6 +7033,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     const ol = $('moveLog');
     ol.replaceChildren();
     if (!g) return;
+    const trickByNo = new Map(g.completedTricks.map(t => [t.trickNo, t]));
+    const emittedTricks = new Set();
+    const trickPlayCounts = new Map();
     for (const act of g.actionLog) {
       const li = document.createElement('li');
       const sp = document.createElement('span');
@@ -6928,12 +7043,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       sp.textContent = seatLabel(act.seat);
       if (act.type === 'bid') {
         li.append(sp, document.createTextNode(`${tr('evalBidHeader', { b: act.bid })}`));
+        ol.appendChild(li);
       } else {
         li.append(sp, document.createTextNode(`${PC.cardLabel(act.card)} (T${act.trickNo})`));
+        ol.appendChild(li);
+        const cnt = (trickPlayCounts.get(act.trickNo) || 0) + 1;
+        trickPlayCounts.set(act.trickNo, cnt);
+        const doneTrick = trickByNo.get(act.trickNo);
+        if (doneTrick && cnt >= g.numPlayers && !emittedTricks.has(act.trickNo)) {
+          emittedTricks.add(act.trickNo);
+          const tLi = document.createElement('li');
+          tLi.className = 'log-trick';
+          tLi.textContent = `T${doneTrick.trickNo}: ${tr('trickWin', { name: seatLabel(doneTrick.winner) })}`;
+          ol.appendChild(tLi);
+        }
       }
-      ol.appendChild(li);
     }
     for (const t of g.completedTricks) {
+      if (emittedTricks.has(t.trickNo)) continue;
       const li = document.createElement('li');
       li.className = 'log-trick';
       li.textContent = `T${t.trickNo}: ${tr('trickWin', { name: seatLabel(t.winner) })}`;
@@ -7326,9 +7453,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       }
     });
 
-    $('hintBtn').addEventListener('click', () => {
+    const handleHint = () => {
       const g = app.game;
       if (!g || !isMyTurn()) { showToast(tr('noHintAvail')); return; }
+      if (!evalAllowedForSeat(g.turn)) { showToast(tr('evalLocked')); return; }
       const vis = C.createVisibleState(g, g.turn);
       if (g.phase === 'bidding') {
         const res = AI.evaluateBids(vis, 5);
@@ -7343,7 +7471,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
         renderActionButtons();
         showToast(tr('hintApplied', { c: PC.cardLabel(res.bestCard) }));
       }
-    });
+    };
+    $('hintBtn').addEventListener('click', handleHint);
+    if ($('bidHintBtn')) $('bidHintBtn').addEventListener('click', handleHint);
 
     $('puzzleHintBtn').addEventListener('click', () => {
       if (app.activePuzzle) showToast(tr(app.activePuzzle.hintKey));
@@ -7356,11 +7486,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       renderActionButtons();
     });
 
-    $('clearSelBtn').addEventListener('click', () => {
-      app.selectedCard = null;
-      renderHand();
-      renderActionButtons();
-    });
+    if ($('clearSelBtn')) {
+      $('clearSelBtn').addEventListener('click', () => {
+        app.selectedCard = null;
+        renderHand();
+        renderActionButtons();
+      });
+    }
 
     for (const id of ['undoBtn', 'mUndoBtn']) $(id).addEventListener('click', handleUndo);
     for (const id of ['redoBtn', 'mRedoBtn']) $(id).addEventListener('click', handleForward);
@@ -7372,7 +7504,28 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
         if (app.evalOn) openEvalView();
       });
     }
-    for (const id of ['newRoundBtn', 'mNewBtn']) $(id).addEventListener('click', () => startNewMatch());
+
+    const clearNewConfirm = () => {
+      app.confirmNewUntil = 0;
+      clearTimeout(app.confirmNewTimer);
+      app.confirmNewTimer = null;
+      for (const id of ['newRoundBtn', 'mNewBtn']) $(id)?.classList.remove('confirm-armed');
+    };
+    const requestNewMatch = () => {
+      const g = app.game;
+      const inProgress = Boolean(g && !app.activePuzzle && g.phase !== 'match_end' && (g.actionLog.length > 0 || g.roundIndex > 0));
+      if (inProgress && Date.now() > app.confirmNewUntil) {
+        app.confirmNewUntil = Date.now() + 4000;
+        for (const id of ['newRoundBtn', 'mNewBtn']) $(id)?.classList.add('confirm-armed');
+        showToast(tr('confirmNewMatch'));
+        clearTimeout(app.confirmNewTimer);
+        app.confirmNewTimer = setTimeout(clearNewConfirm, 4050);
+        return;
+      }
+      clearNewConfirm();
+      startNewMatch();
+    };
+    for (const id of ['newRoundBtn', 'mNewBtn']) $(id).addEventListener('click', requestNewMatch);
     $('resultNextBtn').addEventListener('click', () => startNextRound());
     $('resultReplayBtn').addEventListener('click', () => {
       app.replayActive = true;
@@ -7381,10 +7534,33 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       else switchSideTab('record');
     });
 
+    const clearResetConfirm = () => {
+      app.confirmResetUntil = 0;
+      clearTimeout(app.confirmResetTimer);
+      app.confirmResetTimer = null;
+      $('resetScoreBtn')?.classList.remove('confirm-armed');
+    };
     $('resetScoreBtn').addEventListener('click', () => {
+      if (Date.now() > app.confirmResetUntil) {
+        app.confirmResetUntil = Date.now() + 4000;
+        $('resetScoreBtn')?.classList.add('confirm-armed');
+        showToast(tr('confirmResetScores'));
+        clearTimeout(app.confirmResetTimer);
+        app.confirmResetTimer = setTimeout(clearResetConfirm, 4050);
+        return;
+      }
+      clearResetConfirm();
       app.stats = defaultStats();
+      if (app.game && Array.isArray(app.game.matchScores)) {
+        app.game.matchScores = new Array(app.game.numPlayers).fill(0);
+        if (Array.isArray(app.game.startMatchScores)) {
+          app.game.startMatchScores = new Array(app.game.numPlayers).fill(0);
+        }
+        if (app.mode === 'p2p' && app.isHost) broadcastStateSync();
+      }
       persist();
       showToast(tr('scoreCleared'));
+      renderSeats();
       renderScoreboard();
     });
 
@@ -7442,11 +7618,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       $('undoReqDialog').close();
       const fn = app.pendingUndoReq;
       app.pendingUndoReq = null;
+      app.pendingUndoOnDecline = null;
       if (fn) fn();
     });
     $('undoDeclineBtn').addEventListener('click', () => {
       $('undoReqDialog').close();
+      const fn = app.pendingUndoOnDecline;
       app.pendingUndoReq = null;
+      app.pendingUndoOnDecline = null;
+      if (fn) fn();
       showToast(tr('undoDeclined'));
     });
 
@@ -7474,7 +7654,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       $('playerCountSelect').value = String(app.rules.numPlayers);
       $('assistPolicySelect').value = app.assistPolicy;
       $('rLadderMode').value = app.rules.ladderMode;
-      $('rMaxCap').value = String(app.rules.maxCap === 13 ? 13 : (app.rules.maxCap >= 10 ? 10 : 7));
+      const capVal = [5, 7, 10, 13].includes(app.rules.maxCap) ? app.rules.maxCap : (app.rules.maxCap >= 10 ? 10 : 7);
+      $('rMaxCap').value = String(capVal);
       $('rScoringMode').value = app.rules.scoringMode;
       $('rHookRule').checked = app.rules.hookRule;
       $('rBlindOneCard').checked = app.rules.blindOneCard;
@@ -7528,8 +7709,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     });
 
     $('applyModeBtn').addEventListener('click', () => {
+      if (draftMode === 'p2p') {
+        if (app.mode === 'p2p' && app.roomCode) {
+          $('modeDialog').close();
+          return;
+        }
+        $('createRoomBtn').click();
+        return;
+      }
       const n = Math.max(3, Math.min(6, Number($('playerCountSelect').value) || 4));
-      app.mode = draftMode === 'p2p' ? 'solo' : draftMode;
+      app.mode = draftMode;
       const ens = ensureSeatArrays(n, draftTypes, draftLevels);
       app.seatTypes = ens.types;
       app.aiLevels = ens.levels;

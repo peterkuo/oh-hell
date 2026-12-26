@@ -554,6 +554,12 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
   text-overflow: ellipsis;
 }
 .mini-tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.confirm-armed {
+  border-color: var(--crimson) !important;
+  background: #fcebe9 !important;
+  color: #8c2319 !important;
+  box-shadow: 0 0 0 2px rgba(184, 50, 39, 0.28);
+}
 
 /* Right Column Sidebar */
 .pane-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
@@ -656,6 +662,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
 .sb-pts { font-weight: 800; color: var(--accent); }
 .sb-pts.neg { color: var(--crimson); }
 .score-scope-note { margin-top: 4px; font-size: 0.68rem; color: var(--muted); }
+.score-stats-line { margin-top: 2px; font-size: 0.68rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 
 /* Tracker Matrix */
 .tracker-summary { font-size: 0.68rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -675,6 +682,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
 .lg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--line); }
 .lg-dot.unseen { background: #fff; border-color: #2c2a26; }
 .lg-dot.mine { background: #d9eee2; border-color: #2f7a53; }
+.lg-dot.opp-visible { background: #f3e0f7; border-color: #8c3d99; }
 .lg-dot.trump { background: #fdf1d4; border-color: #b58420; }
 .lg-dot.played { background: #e3ded3; border-color: #c2bba8; opacity: 0.55; }
 
@@ -690,6 +698,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
 .dm-cell { border: 1px solid var(--line); background: #fff; }
 .dm-cell.unseen { border-color: #9e9684; }
 .dm-cell.mine { background: #d9eee2; border-color: #387556; }
+.dm-cell.opp-visible { background: #f3e0f7; border-color: #8c3d99; color: #5a1c66; }
 .dm-cell.trump-flip { background: #fdf0cc; border: 1.5px solid #c99733; color: #6e4800; }
 .dm-cell.trump-cell:not(.played):not(.mine):not(.trump-flip) { background: #fdf8e8; border-color: #d6b25e; }
 .dm-cell.played { background: #eae5d9; border-color: #ddd6c7; opacity: 0.34; text-decoration: line-through; }
@@ -836,12 +845,13 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
 
 /* Mobile <= 959px: Full-Viewport Table + 4 Lightweight Bottom Tabs (0px horizontal overflow) */
 @media (max-width: 959px) {
-  .topbar { flex-wrap: wrap; padding: 4px 8px 6px; gap: 4px; }
-  .brand-row { width: 100%; justify-content: flex-start; gap: 6px; }
-  .app-title { font-size: 0.98rem; }
-  .top-controls { width: 100%; justify-content: space-between; }
-  .level-select { flex: 0 0 auto; min-width: 70px; }
-  .lang-select { flex: 1 1 auto; min-width: 7.4rem; white-space: nowrap; }
+  .topbar { flex-wrap: nowrap; padding: 4px 8px 6px; gap: 6px; }
+  .brand-row { flex: 1 1 auto; width: auto; justify-content: flex-start; gap: 5px; }
+  .app-title { font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; }
+  .mode-badge { display: none; }
+  .top-controls { width: auto; flex-shrink: 0; gap: 4px; }
+  .level-select { flex: 0 0 auto; min-width: 64px; height: 38px; padding: 0 6px; font-size: 0.8rem; }
+  .icon-btn { width: 38px; height: 38px; min-width: 38px; }
 
   .workspace { grid-template-columns: minmax(0, 1fr); padding: 4px 6px 6px; gap: 0; }
   .pane-side { display: none; }
@@ -871,6 +881,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
   .dm-head, .dm-suit, .dm-cell { font-size: 0.60rem; min-height: 22px; }
   .mobile-tabs { display: grid; }
   .mobile-quick-bar { display: flex; }
+  .mini-tool-btn { min-height: var(--tap-min); font-size: 0.7rem; padding: 0 3px; }
 
   .table-felt { padding: 6px; border-radius: 10px; gap: 4px; }
   .meta-pill { font-size: 0.66rem; padding: 1px 6px; }
@@ -884,7 +895,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
   .center-arena { min-height: 128px; padding: 5px; }
   .trick-play-card { width: 46px; height: 65px; }
   .trump-card-mini { width: 26px; height: 37px; }
-  .bid-btn { min-width: 36px; min-height: 36px; font-size: 0.78rem; padding: 0 3px; flex: 1 1 36px; }
+  .bid-btn { min-width: 44px; min-height: 44px; font-size: 0.82rem; padding: 0 4px; flex: 1 1 44px; }
 
   .player-hand { flex-wrap: wrap; align-content: flex-end; justify-content: center; min-height: 98px; padding: 8px 2px 2px; row-gap: 4px; overflow-x: hidden; }
   .card-btn { width: 52px; height: 74px; margin-left: -10px; }

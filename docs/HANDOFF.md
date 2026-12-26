@@ -108,3 +108,19 @@ node tools/publish-app.mjs oh-hell --publish --auto-queue
   - `node ..\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\oh-hell --strict`：0 error, 0 warn
   - `node tools/test-properties.mjs` / `test-differential.mjs` / `test-mutation.mjs` (12/12 KILLED) / `test-crypto-p2p.mjs` / `test-e2e-edge.mjs`：全數 PASS（0 browser error）
 - `[KNOWN_BUGS_CANDIDATE]` [結算函式非冪等重複加分] `finalizeRound`／結算函式未檢查是否已處於終局狀態，遭重複呼叫（逾時與正常結束競態或外部重觸發）會雙倍累加分數 -> 結算入口必先檢終局態並直接回傳既定結果，絕不二次寫入分數。
+
+## 產品評審團修繕與升版（v002，2026-12-26）
+- **依據**：`docs/REVIEW.md`（原評分 79）Top 3 高槓桿升級與關鍵 Bug 清單。
+- **版本**：`v001` → `v002`（`version.js`、`index.html`、`offline.html` 同步重建）。
+- **主要修繕**：
+  1. **防誤觸與真實記分重設（R099）**：於計分板顯示本機累計戰績（`#scoreStatsLine`）；`#resetScoreBtn` 改為 4 秒二段確認，確認後同步歸零本場 `matchScores` 與 `app.stats`（P2P 房主同步廣播）；`#newRoundBtn`／`#mNewBtn` 於對局進行中改為 4 秒二段確認防誤觸並以 Top-Layer Toast（R098）提示。
+  2. **手機 44px 拇指熱區與階段自適應底部（R100）**：將 `#language` 移入 `？` 偏好區使手機 `.topbar` 單行不換行；叫墩階段隱藏 `.hand-actions` 並於 `#bidPanel` 提供 `#bidHintBtn`；移除多餘 `#clearSelBtn` 並支援再點已選牌直接出牌；手機 `.bid-btn` 與 `.mini-tool-btn` 全面放大至 `>= 44px`。
+  3. **P2P 誠實標註與雙向悔棋打通**：將 P2P 加密文案誠實標註為「房主隔離發牌＋257-bit SRA 驗證」；補齊 P2P Host 權威 `undoStack`、`state_sync.canUndo` 與雙向 `undo_request`／`undo_accept`／`undo_decline` 協定。
+  4. **細節與題庫精修**：`#hintBtn`/`#bidHintBtn` 補上 `evalAllowedForSeat` 輔助管制；記牌矩陣於 1 張額頭牌盲叫期間標示對手明牌（`.opp-visible`）；`#moveLog` 改為每墩結束當下內嵌勝者；`#rMaxCap` 補齊 `5` 張選項修正 `Quick 5→1` 空白；模式彈窗選 `Online P2P` 按套用不再默默退回單機；重寫第 10 題殘局 `p10-nt-squeeze`（`SA HQ`）確保先後出牌有真實勝負張力。
+- **驗證結果（全綠 0 error）**：
+  - `node tools/offline.mjs`：已重建 `offline.html`
+  - `node --test tools/verify.mjs`：17/17 PASS
+  - `node ../webapp-kit/tools/stability-lint.mjs oh-hell --strict`：0 error, 0 warn
+  - `node tools/test-properties.mjs` / `test-crypto-p2p.mjs` / `test-mutation.mjs` (12/12 KILLED) / `state-test.mjs` (1000 games, 0 errors)：全數 PASS
+  - `node tools/test-e2e-edge.mjs`：桌機 `1280×800` 0px、手機 `390×844` 0px、RTL `ar` 0px、offline `file://` PASS、0 error
+  - `node ../webapp-kit/tools/stability-smoke.mjs oh-hell`：5/5 gates PASS
