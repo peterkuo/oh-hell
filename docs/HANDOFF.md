@@ -124,3 +124,18 @@ node tools/publish-app.mjs oh-hell --publish --auto-queue
   - `node tools/test-properties.mjs` / `test-crypto-p2p.mjs` / `test-mutation.mjs` (12/12 KILLED) / `state-test.mjs` (1000 games, 0 errors)：全數 PASS
   - `node tools/test-e2e-edge.mjs`：桌機 `1280×800` 0px、手機 `390×844` 0px、RTL `ar` 0px、offline `file://` PASS、0 error
   - `node ../webapp-kit/tools/stability-smoke.mjs oh-hell`：5/5 gates PASS
+
+## UI/Layout 規範對齊（2026-12-27）
+- **對齊依據**：`POKER-GAME-SPEC.md` 最新修訂版（黃金範本 `tripeaks-solitaire/style.css`）。
+- **版本狀態**：維持 `v002`（未升版，依規範對齊修正）。
+- **已完成修正**：
+  1. **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**（`style.css`、`app.js`）：改用 CSS Grid（`minmax(0, 1fr) minmax(308px, 344px)`）搭配 `.workspace { display: contents }` 將 `.topbar` 收進右側欄最上方（零重複 DOM id、不影響手機頂列），左側牌桌佔滿 `782px` 視窗高度；並將 `@media (min-width: 960px)` 置於基礎規則之後，使桌機牌面依可用寬度自適應放大（`.card-btn`/`.blind-hand-card` 為 `clamp(68px, 6.8vw, 108px)`，1280px 實測 `cardW=87px`；13 張手牌動態調整重疊避免捲動；`.trick-play-card`、`.trump-card-mini`、`.seat-blind-card` 同步放大）。
+  2. **明確標示玩家所屬家別／方位**（`locales.js`、`app.js`、`style.css`）：`seatLabel()` 改為永遠結合方位與自己標示（新增 `seatSelfFmt`，如 `南家（你）`/`South (You)`，於 3～6 人桌、P2P 客端 `mySeat > 0`、牌桌座位、計分板、出牌紀錄與結算明細一致套用）；全 18 語系補齊 `seatN`/`seatS`/`seatW`/`seatE`/`seatSW`/`seatNW`/`seatNE`/`seatSE`/`seatYou`/`seatSelfFmt`；放寬 `.self-chip .seat-name` 與手機 `.seat-name` 的 `max-width` 避免截字。
+  3. **疊牌與點擊隔離**：確認本遊戲非接龍疊牌類，並為 `.card-btn` 顯式補上 `pointer-events: auto`、為 `.pcard-svg` 補上 `pointer-events: none`，確保手牌扇形重疊區點擊準確命中按鈕。
+  4. **消滅偽按鈕 ＋ 結算彈窗 `×` 關閉鍵**（`index.html`、`style.css`、`app.js`）：將評估面板右上角 `#evalStatusTag` 由 `<span>` 改為可實際點擊切換評估開關的 `<button type="button" aria-pressed="...">`（共用 `toggleEval()`，停用輔助時設 `disabled`，手機端加至 44px 觸控高度）；於 `#roundResult .result-card` 新增低調 `#resultCloseBtn`（`×`）供玩家關閉彈窗檢視殘餘牌面，並於 RTL 鏡像靠左對齊且隨 18 語系同步 `aria-label`/`title`。
+- **驗證結果（全部 0 error）**：
+  - `node tools/offline.mjs`：已重建 `offline.html`
+  - `node --test tools/verify.mjs`：17/17 PASS
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\oh-hell`：0 error(s), 0 warn(s)
+  - `node tools/test-e2e-edge.mjs`：`PASS e2e-edge: desktop(1280x800)=0px(fullH=782,sideW=344,cardW=87), mobile(390x844)=0px, rtl-ar=0px, seat-compass=OK, eval-pill-toggle=OK, result-close=OK, 4-tabs-keep-sel=OK, hook-disabled=OK, blind-forehead=OK, qr-svg=184x184, io=OK, p2p-sra=OK, offline-file=OK, errors=0`
+- **待實機檢核**：iOS Safari / Android Chrome 實體裝置之安全區與直橫向切換、跨網路 WebRTC P2P。

@@ -155,13 +155,20 @@
   const suitSym = s => (s >= 0 && s < 4 ? PC.SUIT_SYMBOLS[s] : 'NT');
   const suitColor = s => (s >= 0 && s < 4 ? PC.suitColor(s, app.fourColor) : '#22201d');
 
+  function seatCompassKey(s, total) {
+    if (total === 4) return ['seatS', 'seatW', 'seatN', 'seatE'][s];
+    if (total === 3) return ['seatS', 'seatW', 'seatE'][s];
+    if (total === 5) return ['seatS', 'seatSW', 'seatNW', 'seatNE', 'seatSE'][s];
+    return ['seatS', 'seatSW', 'seatW', 'seatN', 'seatE', 'seatSE'][s];
+  }
+
   function seatLabel(s, n) {
     const total = n || (app.game ? app.game.numPlayers : app.rules.numPlayers);
-    if (s === 0 && app.mode !== 'local' && !app.spectating && app.mySeat === 0) return tr('seatYou');
-    if (total === 4) return tr(['seatS', 'seatW', 'seatN', 'seatE'][s]);
-    if (total === 3) return tr(['seatS', 'seatW', 'seatE'][s]);
-    if (total === 5) return tr(['seatS', 'seatSW', 'seatNW', 'seatNE', 'seatSE'][s]);
-    return tr(['seatS', 'seatSW', 'seatW', 'seatN', 'seatE', 'seatSE'][s]);
+    const pos = tr(seatCompassKey(s, total) || 'seatP', { n: s + 1 });
+    if (app.mode !== 'local' && !app.spectating && s === app.mySeat) {
+      return tr('seatSelfFmt', { pos });
+    }
+    return pos;
   }
 
   function persist() {
@@ -331,6 +338,11 @@
         lvSel.appendChild(opt);
       }
       lvSel.value = String(app.globalAiLevel);
+    }
+    const rc = $('resultCloseBtn');
+    if (rc) {
+      rc.setAttribute('aria-label', tr('close'));
+      rc.setAttribute('title', tr('close'));
     }
     syncFeedbackLink();
     renderAll();
@@ -1390,6 +1402,7 @@
     }
 
     const cards = C.sortHand(g.hands[vs] || [], app.sortMode, g.trumpSuit);
+    handEl.dataset.count = String(cards.length);
     const legalSet = (g.phase === 'playing' && isMyTurn()) ? new Set(C.getLegalCards(g, vs)) : new Set(cards);
     const hintTarget = app.hintCard !== null ? app.hintCard : (app.evalOn && evalAllowedForSeat(vs) && app.lastEval?.type === 'play' ? app.lastEval.data.bestCard : null);
 
@@ -1731,6 +1744,8 @@
     if (!app.evalOn) {
       pill.textContent = tr('evalOff');
       pill.classList.remove('on');
+      pill.disabled = false;
+      pill.setAttribute('aria-pressed', 'false');
       const p = document.createElement('p');
       p.className = 'eval-empty';
       p.textContent = tr('evalPrompt');
@@ -1743,12 +1758,16 @@
     if (!evalAllowedForSeat(vsSeat)) {
       pill.textContent = tr('evalLocked');
       pill.classList.remove('on');
+      pill.disabled = true;
+      pill.setAttribute('aria-pressed', 'false');
       mBar.hidden = true;
       return;
     }
 
     pill.textContent = tr('evalOn');
     pill.classList.add('on');
+    pill.disabled = false;
+    pill.setAttribute('aria-pressed', 'true');
 
     if (!g || (g.phase !== 'bidding' && g.phase !== 'playing') || g.turn !== vsSeat) {
       const p = document.createElement('p');
@@ -2147,14 +2166,16 @@
 
     for (const id of ['undoBtn', 'mUndoBtn']) $(id).addEventListener('click', handleUndo);
     for (const id of ['redoBtn', 'mRedoBtn']) $(id).addEventListener('click', handleForward);
+    const toggleEval = (openPanel) => {
+      app.evalOn = !app.evalOn;
+      persist();
+      renderAll();
+      if (app.evalOn && openPanel) openEvalView();
+    };
     for (const id of ['evalToggleBtn', 'mEvalBtn']) {
-      $(id).addEventListener('click', () => {
-        app.evalOn = !app.evalOn;
-        persist();
-        renderAll();
-        if (app.evalOn) openEvalView();
-      });
+      $(id).addEventListener('click', () => toggleEval(true));
     }
+    $('evalStatusTag')?.addEventListener('click', () => toggleEval(false));
 
     const clearNewConfirm = () => {
       app.confirmNewUntil = 0;
@@ -2178,6 +2199,10 @@
     };
     for (const id of ['newRoundBtn', 'mNewBtn']) $(id).addEventListener('click', requestNewMatch);
     $('resultNextBtn').addEventListener('click', () => startNextRound());
+    $('resultCloseBtn')?.addEventListener('click', () => {
+      app.replayActive = true;
+      renderResultOverlay();
+    });
     $('resultReplayBtn').addEventListener('click', () => {
       app.replayActive = true;
       renderResultOverlay();

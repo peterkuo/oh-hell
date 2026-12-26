@@ -265,7 +265,8 @@ html[data-felt="linen"] .host-ai-badge { color: #7a4b00; }
   border-color: #f0c969;
   box-shadow: 0 0 0 2px rgba(240, 201, 105, 0.45);
 }
-.seat-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 68px; }
+.seat-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 112px; }
+.self-chip .seat-name { max-width: none; }
 .seat-role { font-size: 0.65rem; color: var(--felt-muted); white-space: nowrap; }
 .seat-bid {
   font-size: 0.72rem;
@@ -492,6 +493,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
   flex: 0 0 auto;
   margin-left: -18px;
   cursor: pointer;
+  pointer-events: auto;
   border-radius: 7px;
   transition: transform 0.12s ease, opacity 0.12s ease;
   user-select: none;
@@ -526,7 +528,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
   pointer-events: none;
 }
 
-.pcard-svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25)); }
+.pcard-svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25)); pointer-events: none; }
 .pcard-wrap { display: inline-block; position: relative; flex: 0 0 auto; }
 
 .hand-actions { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; }
@@ -746,8 +748,24 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
 .move-log .log-trick { background: var(--bg); font-weight: 700; padding: 2px 4px; border-radius: 4px; }
 
 /* Evaluation Panel */
-.status-pill { font-size: 0.7rem; padding: 1px 7px; border-radius: 999px; background: var(--surface-2); color: var(--muted); }
-.status-pill.on { background: #d8ebe0; color: #1f4d35; }
+.status-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  min-height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.status-pill:hover:not(:disabled) { border-color: var(--accent); background: var(--bg); }
+.status-pill.on { background: #d8ebe0; border-color: #6ab088; color: #1f4d35; }
+.status-pill:disabled { opacity: 0.6; cursor: not-allowed; }
 .eval-body { font-size: 0.8rem; display: flex; flex-direction: column; gap: 6px; }
 .eval-empty { margin: 0; color: var(--muted); }
 .eval-summary { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
@@ -768,8 +786,10 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
 
 /* Round Result Overlay */
 .round-result { position: absolute; inset: 0; background: rgba(18, 22, 20, 0.74); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 20; }
-.result-card { width: min(560px, 100%); max-height: 92%; overflow-y: auto; background: var(--surface); color: var(--ink); border-radius: 14px; border: 1px solid var(--line); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-.result-title { margin: 0; font-size: 1.15rem; }
+.result-card { position: relative; width: min(560px, 100%); max-height: 92%; overflow-y: auto; background: var(--surface); color: var(--ink); border-radius: 14px; border: 1px solid var(--line); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.result-close-btn { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; min-width: 34px; min-height: 34px; font-size: 1.05rem; z-index: 2; }
+html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
+.result-title { margin: 0; padding-inline-end: 36px; font-size: 1.15rem; }
 .result-sub { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .result-crypto { padding: 5px 9px; border-radius: 8px; background: #e1f2e7; color: #1a5433; font-size: 0.78rem; font-weight: 700; }
 .result-scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
@@ -857,6 +877,60 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
   max-width: calc(100vw - 24px); text-align: center;
 }
 
+/* Desktop >= 960px: Left 100% full-height felt table, topbar tucked cleanly at top of right sidebar */
+@media (min-width: 960px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
+  }
+  .workspace { display: contents; }
+  .pane-table { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 4px 2px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .top-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .level-select { flex: 1 1 auto; }
+  .pane-side {
+    grid-column: 2;
+    grid-row: 2;
+    padding-top: 8px;
+  }
+  .table-felt { padding: 12px 14px 14px; gap: 8px; }
+  .center-arena { min-height: 196px; gap: 10px; padding: 10px 12px; }
+  .trump-card-mini { width: 42px; height: 60px; }
+  .trick-play-card { width: clamp(64px, 6.2vw, 94px); aspect-ratio: 70 / 100; height: auto; }
+  .trick-arena { gap: 14px; min-height: 124px; }
+  .seat-blind-card { width: 44px; height: 63px; }
+  .player-hand { min-height: 146px; padding: 16px 6px 4px; }
+  .card-btn,
+  .blind-hand-card { width: clamp(68px, 6.8vw, 108px); aspect-ratio: 70 / 100; height: auto; }
+  .player-hand[data-count="8"] .card-btn,
+  .player-hand[data-count="9"] .card-btn { margin-left: -24px; }
+  .player-hand[data-count="10"] .card-btn,
+  .player-hand[data-count="11"] .card-btn,
+  .player-hand[data-count="12"] .card-btn,
+  .player-hand[data-count="13"] .card-btn { margin-left: -32px; }
+  .player-hand .card-btn:first-child { margin-left: 0; }
+  .side-toolbar { grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 0.95fr); gap: 4px; }
+  .tool-btn { font-size: 0.76rem; padding: 0 4px; }
+}
+
 /* Mobile <= 959px: Full-Viewport Table + 4 Lightweight Bottom Tabs (0px horizontal overflow) */
 @media (max-width: 959px) {
   .topbar { flex-wrap: nowrap; padding: 4px 8px 6px; gap: 6px; }
@@ -903,7 +977,8 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
   .opponents-zone[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .seat { padding: 3px 4px; }
   .seat-chip { font-size: 0.65rem; gap: 2px; }
-  .seat-name { max-width: 44px; }
+  .seat-name { max-width: 100%; }
+  .status-pill { min-height: var(--tap-min); padding: 4px 14px; }
   .seat-backs { min-height: 12px; }
   .pcard-mini-back { width: 8px; height: 12px; margin-left: -5px; }
   .center-arena { min-height: 128px; padding: 5px; }
@@ -1028,6 +1103,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
           <!-- End-of-Round / Match Result Overlay -->
           <div id="roundResult" class="round-result" hidden>
             <div class="result-card">
+              <button id="resultCloseBtn" type="button" class="icon-btn result-close-btn" aria-label="Close" title="Close">×</button>
               <h2 id="resultHeadline" class="result-title">Round Complete</h2>
               <p id="resultSub" class="result-sub"></p>
               <div id="resultCrypto" class="result-crypto" hidden></div>
@@ -1120,7 +1196,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="status-pill">Off</span>
+            <button id="evalStatusTag" type="button" class="status-pill" aria-pressed="false">Off</button>
           </div>
           <div id="evalBody" class="eval-body">
             <p class="eval-empty" data-text="evalPrompt">Enable “◎ Eval” to see bid hit probabilities, expected scores, Hook Rule guidance, and exact-trick play ratings.</p>
@@ -1472,11 +1548,12 @@ const _baseEn = {
   "exactTag": "Hit!",
   "bustTag": "Bust",
   "seatYou": "You",
+  "seatSelfFmt": "{pos} (You)",
   "seatP": "P{n}",
-  "seatN": "N",
-  "seatS": "S",
-  "seatW": "W",
-  "seatE": "E",
+  "seatN": "North",
+  "seatS": "South",
+  "seatW": "West",
+  "seatE": "East",
   "seatSW": "SW",
   "seatNW": "NW",
   "seatNE": "NE",
@@ -1746,11 +1823,12 @@ const _overrides = {
     "exactTag": "命中",
     "bustTag": "破功",
     "seatYou": "你",
+    "seatSelfFmt": "{pos}（你）",
     "seatP": "家{n}",
-    "seatN": "北",
-    "seatS": "南",
-    "seatW": "西",
-    "seatE": "東",
+    "seatN": "北家",
+    "seatS": "南家",
+    "seatW": "西家",
+    "seatE": "東家",
     "seatSW": "西南",
     "seatNW": "西北",
     "seatNE": "東北",
@@ -2015,7 +2093,16 @@ const _overrides = {
     "exactTag": "命中",
     "bustTag": "破功",
     "seatYou": "你",
+    "seatSelfFmt": "{pos}（你）",
     "seatP": "家{n}",
+    "seatN": "北家",
+    "seatS": "南家",
+    "seatW": "西家",
+    "seatE": "东家",
+    "seatSW": "西南",
+    "seatNW": "西北",
+    "seatNE": "东北",
+    "seatSE": "东南",
     "roundStatus": "第 {r}/{t} 轮 · {k} 张牌",
     "trumpNT": "无王牌 NT",
     "trumpPrefix": "王牌 {s}",
@@ -2075,6 +2162,7 @@ const _overrides = {
   },
   "ja": {
     "name": "日本語", "appTitle": "オー・ヘル", "modeSolo": "AI対戦", "modeLocal": "回し遊び", "modeP2P": "オンライン",
+    "seatYou": "あなた", "seatSelfFmt": "{pos}（あなた）", "seatN": "北家", "seatS": "南家", "seatW": "西家", "seatE": "東家", "seatSW": "南西", "seatNW": "北西", "seatNE": "北東", "seatSE": "南東",
     "play": "出す", "hint": "ヒント", "sortSuit": "スート順", "sortRank": "ランク順", "deselect": "解除",
     "undo": "↶ 戻す", "forward": "↷ 進む", "evalBtn": "◎ 評価", "newRound": "↺ 新規", "modeMenu": "☰ モード",
     "scoreboard": "スコア", "tabTable": "卓", "tabTracker": "記牌", "tabRecord": "記録", "tabEval": "評価",
@@ -2085,6 +2173,7 @@ const _overrides = {
   },
   "ko": {
     "name": "한국어", "appTitle": "오 헬", "modeSolo": "AI 대전", "modeLocal": "돌려하기", "modeP2P": "온라인",
+    "seatYou": "나", "seatSelfFmt": "{pos} (나)", "seatN": "북", "seatS": "남", "seatW": "서", "seatE": "동", "seatSW": "남서", "seatNW": "북서", "seatNE": "북동", "seatSE": "남동",
     "play": "내기", "hint": "힌트", "sortSuit": "무늬순", "sortRank": "숫자순", "deselect": "해제",
     "undo": "↶ 무르기", "forward": "↷ 앞으로", "evalBtn": "◎ 평가", "newRound": "↺ 새 판", "modeMenu": "☰ 모드",
     "scoreboard": "점수판", "tabTable": "테이블", "tabTracker": "기록표", "tabRecord": "기보", "tabEval": "평가",
@@ -2095,6 +2184,7 @@ const _overrides = {
   },
   "es": {
     "name": "Español", "appTitle": "¡Oh Infierno!", "modeSolo": "Contra IA", "modeLocal": "Pasar y jugar", "modeP2P": "En línea",
+    "seatYou": "Tú", "seatSelfFmt": "{pos} (Tú)", "seatN": "Norte", "seatS": "Sur", "seatW": "Oeste", "seatE": "Este", "seatSW": "SO", "seatNW": "NO", "seatNE": "NE", "seatSE": "SE",
     "play": "Jugar", "hint": "Pista", "sortSuit": "Por palo", "sortRank": "Por valor", "deselect": "Limpiar",
     "undo": "↶ Deshacer", "forward": "↷ Avanzar", "evalBtn": "◎ Eval", "newRound": "↺ Nueva", "modeMenu": "☰ Modo",
     "scoreboard": "Marcador", "tabTable": "Mesa", "tabTracker": "Registro", "tabRecord": "Historial", "tabEval": "Eval",
@@ -2105,6 +2195,7 @@ const _overrides = {
   },
   "pt": {
     "name": "Português", "appTitle": "Oh Hell Clássico", "modeSolo": "Contra IA", "modeLocal": "Passar e jogar", "modeP2P": "Online",
+    "seatYou": "Você", "seatSelfFmt": "{pos} (Você)", "seatN": "Norte", "seatS": "Sul", "seatW": "Oeste", "seatE": "Leste", "seatSW": "SO", "seatNW": "NO", "seatNE": "NE", "seatSE": "SE",
     "play": "Jogar", "hint": "Dica", "sortSuit": "Por naipe", "sortRank": "Por valor", "deselect": "Limpar",
     "undo": "↶ Desfazer", "forward": "↷ Avançar", "evalBtn": "◎ Avaliar", "newRound": "↺ Nova", "modeMenu": "☰ Modo",
     "scoreboard": "Placar", "tabTable": "Mesa", "tabTracker": "Cartas", "tabRecord": "Histórico", "tabEval": "Avaliar",
@@ -2115,6 +2206,7 @@ const _overrides = {
   },
   "fr": {
     "name": "Français", "appTitle": "L'Ascenseur (Oh Hell)", "modeSolo": "Contre l'IA", "modeLocal": "Passer et jouer", "modeP2P": "En ligne",
+    "seatYou": "Vous", "seatSelfFmt": "{pos} (Vous)", "seatN": "Nord", "seatS": "Sud", "seatW": "Ouest", "seatE": "Est", "seatSW": "SO", "seatNW": "NO", "seatNE": "NE", "seatSE": "SE",
     "play": "Jouer", "hint": "Indice", "sortSuit": "Par couleur", "sortRank": "Par rang", "deselect": "Effacer",
     "undo": "↶ Annuler", "forward": "↷ Avancer", "evalBtn": "◎ Éval", "newRound": "↺ Nouvelle", "modeMenu": "☰ Mode",
     "scoreboard": "Scores", "tabTable": "Table", "tabTracker": "Suivi", "tabRecord": "Journal", "tabEval": "Éval",
@@ -2125,6 +2217,7 @@ const _overrides = {
   },
   "de": {
     "name": "Deutsch", "appTitle": "Oh Hell (Exakt!)", "modeSolo": "Gegen KI", "modeLocal": "Weitergeben", "modeP2P": "Online",
+    "seatYou": "Du", "seatSelfFmt": "{pos} (Du)", "seatN": "Nord", "seatS": "Süd", "seatW": "West", "seatE": "Ost", "seatSW": "SW", "seatNW": "NW", "seatNE": "NO", "seatSE": "SO",
     "play": "Spielen", "hint": "Hinweis", "sortSuit": "Nach Farbe", "sortRank": "Nach Wert", "deselect": "Leeren",
     "undo": "↶ Zurück", "forward": "↷ Vorwärts", "evalBtn": "◎ Bewerten", "newRound": "↺ Neu", "modeMenu": "☰ Modus",
     "scoreboard": "Punkte", "tabTable": "Tisch", "tabTracker": "Zähler", "tabRecord": "Protokoll", "tabEval": "Bewerten",
@@ -2135,6 +2228,7 @@ const _overrides = {
   },
   "it": {
     "name": "Italiano", "appTitle": "Oh Hell Classico", "modeSolo": "Contro IA", "modeLocal": "Passa e gioca", "modeP2P": "Online",
+    "seatYou": "Tu", "seatSelfFmt": "{pos} (Tu)", "seatN": "Nord", "seatS": "Sud", "seatW": "Ovest", "seatE": "Est", "seatSW": "SO", "seatNW": "NO", "seatNE": "NE", "seatSE": "SE",
     "play": "Gioca", "hint": "Suggerimento", "sortSuit": "Per seme", "sortRank": "Per valore", "deselect": "Deseleziona",
     "undo": "↶ Annulla", "forward": "↷ Avanti", "evalBtn": "◎ Valuta", "newRound": "↺ Nuova", "modeMenu": "☰ Modalità",
     "scoreboard": "Punteggi", "tabTable": "Tavolo", "tabTracker": "Carte", "tabRecord": "Registro", "tabEval": "Valuta",
@@ -2145,6 +2239,7 @@ const _overrides = {
   },
   "ru": {
     "name": "Русский", "appTitle": "О, ад! (Взятки)", "modeSolo": "Против ИИ", "modeLocal": "По очереди", "modeP2P": "Онлайн",
+    "seatYou": "Вы", "seatSelfFmt": "{pos} (Вы)", "seatN": "Север", "seatS": "Юг", "seatW": "Запад", "seatE": "Восток", "seatSW": "ЮЗ", "seatNW": "СЗ", "seatNE": "СВ", "seatSE": "ЮВ",
     "play": "Сходить", "hint": "Подсказка", "sortSuit": "По масти", "sortRank": "По рангу", "deselect": "Сброс",
     "undo": "↶ Назад", "forward": "↷ Вперёд", "evalBtn": "◎ Оценка", "newRound": "↺ Новая", "modeMenu": "☰ Режим",
     "scoreboard": "Счёт", "tabTable": "Стол", "tabTracker": "Счёт карт", "tabRecord": "Запись", "tabEval": "Оценка",
@@ -2155,6 +2250,7 @@ const _overrides = {
   },
   "tr": {
     "name": "Türkçe", "appTitle": "Oh Hell Kart", "modeSolo": "YZ'ye Karşı", "modeLocal": "Cihazı Geçir", "modeP2P": "Çevrimiçi",
+    "seatYou": "Sen", "seatSelfFmt": "{pos} (Sen)", "seatN": "Kuzey", "seatS": "Güney", "seatW": "Batı", "seatE": "Doğu", "seatSW": "GB", "seatNW": "KB", "seatNE": "KD", "seatSE": "GD",
     "play": "Oyna", "hint": "İpucu", "sortSuit": "Renge Göre", "sortRank": "Değere Göre", "deselect": "Temizle",
     "undo": "↶ Geri", "forward": "↷ İleri", "evalBtn": "◎ Değerlendir", "newRound": "↺ Yeni", "modeMenu": "☰ Mod",
     "scoreboard": "Skorlar", "tabTable": "Masa", "tabTracker": "Takip", "tabRecord": "Kayıt", "tabEval": "Eval",
@@ -2165,6 +2261,7 @@ const _overrides = {
   },
   "ar": {
     "name": "العربية", "appTitle": "أوه هيل", "modeSolo": "ضد الذكاء", "modeLocal": "تناوب الجهاز", "modeP2P": "عبر الإنترنت",
+    "seatYou": "أنت", "seatSelfFmt": "{pos} (أنت)", "seatN": "الشمال", "seatS": "الجنوب", "seatW": "الغرب", "seatE": "الشرق", "seatSW": "ج.غ", "seatNW": "ش.غ", "seatNE": "ش.ش", "seatSE": "ج.ش",
     "play": "العب", "hint": "تلميح", "sortSuit": "حسب النوع", "sortRank": "حسب الرقم", "deselect": "مسح",
     "undo": "↶ تراجع", "forward": "↷ للأمام", "evalBtn": "◎ تقييم", "newRound": "↺ جديدة", "modeMenu": "☰ الوضع",
     "scoreboard": "النتائج", "tabTable": "الطاولة", "tabTracker": "تتبع", "tabRecord": "السجل", "tabEval": "تقييم",
@@ -2175,6 +2272,7 @@ const _overrides = {
   },
   "hi": {
     "name": "हिन्दी", "appTitle": "ओह हेल", "modeSolo": "AI के खिलाफ", "modeLocal": "पास एंड प्ले", "modeP2P": "ऑनलाइन",
+    "seatYou": "आप", "seatSelfFmt": "{pos} (आप)", "seatN": "उत्तर", "seatS": "दक्षिण", "seatW": "पश्चिम", "seatE": "पूर्व", "seatSW": "द.प", "seatNW": "उ.प", "seatNE": "उ.पू", "seatSE": "द.पू",
     "play": "खेलें", "hint": "संकेत", "sortSuit": "सूट से", "sortRank": "अंक से", "deselect": "हटाएँ",
     "undo": "↶ पूर्ववत", "forward": "↷ आगे", "evalBtn": "◎ मूल्यांकन", "newRound": "↺ नया", "modeMenu": "☰ मोड",
     "scoreboard": "स्कोर", "tabTable": "मेज", "tabTracker": "ट्रैकर", "tabRecord": "रिकॉर्ड", "tabEval": "eval",
@@ -2185,6 +2283,7 @@ const _overrides = {
   },
   "bn": {
     "name": "বাংলা", "appTitle": "ওহ হেল", "modeSolo": "AI-এর সাথে", "modeLocal": "পাস ও প্লে", "modeP2P": "অনলাইন",
+    "seatYou": "আপনি", "seatSelfFmt": "{pos} (আপনি)", "seatN": "উত্তর", "seatS": "দক্ষিণ", "seatW": "পশ্চিম", "seatE": "পূর্ব", "seatSW": "দ.প", "seatNW": "উ.প", "seatNE": "উ.পূ", "seatSE": "দ.পূ",
     "play": "খেলুন", "hint": "ইঙ্গিত", "sortSuit": "স্যুট অনুযায়ী", "sortRank": "মান অনুযায়ী", "deselect": "মুছুন",
     "undo": "↶ পূর্বাবস্থা", "forward": "↷ সামনে", "evalBtn": "◎ মূল্যায়ন", "newRound": "↺ নতুন", "modeMenu": "☰ মোড",
     "scoreboard": "স্কোর", "tabTable": "টেবিল", "tabTracker": "ট্র্যাকার", "tabRecord": "রেকর্ড", "tabEval": "মূল্যায়ন",
@@ -2195,6 +2294,7 @@ const _overrides = {
   },
   "id": {
     "name": "Bahasa Indonesia", "appTitle": "Oh Hell Klasik", "modeSolo": "Lawan AI", "modeLocal": "Bergantian", "modeP2P": "Daring P2P",
+    "seatYou": "Anda", "seatSelfFmt": "{pos} (Anda)", "seatN": "Utara", "seatS": "Selatan", "seatW": "Barat", "seatE": "Timur", "seatSW": "BD", "seatNW": "BL", "seatNE": "TL", "seatSE": "TG",
     "play": "Mainkan", "hint": "Petunjuk", "sortSuit": "Urut Simbol", "sortRank": "Urut Angka", "deselect": "Batal",
     "undo": "↶ Mundur", "forward": "↷ Maju", "evalBtn": "◎ Eval", "newRound": "↺ Baru", "modeMenu": "☰ Mode",
     "scoreboard": "Skor", "tabTable": "Meja", "tabTracker": "Pelacak", "tabRecord": "Catat", "tabEval": "Eval",
@@ -2205,6 +2305,7 @@ const _overrides = {
   },
   "vi": {
     "name": "Tiếng Việt", "appTitle": "Oh Hell (Đoán bài)", "modeSolo": "Đấu AI", "modeLocal": "Chuyền máy", "modeP2P": "P2P trực tuyến",
+    "seatYou": "Bạn", "seatSelfFmt": "{pos} (Bạn)", "seatN": "Bắc", "seatS": "Nam", "seatW": "Tây", "seatE": "Đông", "seatSW": "TN", "seatNW": "TB", "seatNE": "ĐB", "seatSE": "ĐN",
     "play": "Đánh", "hint": "Gợi ý", "sortSuit": "Theo chất", "sortRank": "Theo số", "deselect": "Bỏ chọn",
     "undo": "↶ Hoàn tác", "forward": "↷ Tiến", "evalBtn": "◎ Đánh giá", "newRound": "↺ Ván mới", "modeMenu": "☰ Chế độ",
     "scoreboard": "Bảng điểm", "tabTable": "Bàn", "tabTracker": "Theo dõi", "tabRecord": "Nhật ký", "tabEval": "Đánh giá",
@@ -2215,6 +2316,7 @@ const _overrides = {
   },
   "th": {
     "name": "ไทย", "appTitle": "โอ้ เฮลล์", "modeSolo": "เล่นกับ AI", "modeLocal": "สลับกันเล่น", "modeP2P": "ออนไลน์ P2P",
+    "seatYou": "คุณ", "seatSelfFmt": "{pos} (คุณ)", "seatN": "เหนือ", "seatS": "ใต้", "seatW": "ตะวันตก", "seatE": "ตะวันออก", "seatSW": "ตต.ใต้", "seatNW": "ตต.เหนือ", "seatNE": "ตอ.เหนือ", "seatSE": "ตอ.ใต้",
     "play": "เล่น", "hint": "คำใบ้", "sortSuit": "ตามดอก", "sortRank": "ตามแต้ม", "deselect": "ล้าง",
     "undo": "↶ ย้อนกลับ", "forward": "↷ ไปข้างหน้า", "evalBtn": "◎ ประเมิน", "newRound": "↺ รอบใหม่", "modeMenu": "☰ โหมด",
     "scoreboard": "คะแนน", "tabTable": "โต๊ะ", "tabTracker": "นับไพ่", "tabRecord": "บันทึก", "tabEval": "ประเมิน",
@@ -5504,13 +5606,20 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
   const suitSym = s => (s >= 0 && s < 4 ? PC.SUIT_SYMBOLS[s] : 'NT');
   const suitColor = s => (s >= 0 && s < 4 ? PC.suitColor(s, app.fourColor) : '#22201d');
 
+  function seatCompassKey(s, total) {
+    if (total === 4) return ['seatS', 'seatW', 'seatN', 'seatE'][s];
+    if (total === 3) return ['seatS', 'seatW', 'seatE'][s];
+    if (total === 5) return ['seatS', 'seatSW', 'seatNW', 'seatNE', 'seatSE'][s];
+    return ['seatS', 'seatSW', 'seatW', 'seatN', 'seatE', 'seatSE'][s];
+  }
+
   function seatLabel(s, n) {
     const total = n || (app.game ? app.game.numPlayers : app.rules.numPlayers);
-    if (s === 0 && app.mode !== 'local' && !app.spectating && app.mySeat === 0) return tr('seatYou');
-    if (total === 4) return tr(['seatS', 'seatW', 'seatN', 'seatE'][s]);
-    if (total === 3) return tr(['seatS', 'seatW', 'seatE'][s]);
-    if (total === 5) return tr(['seatS', 'seatSW', 'seatNW', 'seatNE', 'seatSE'][s]);
-    return tr(['seatS', 'seatSW', 'seatW', 'seatN', 'seatE', 'seatSE'][s]);
+    const pos = tr(seatCompassKey(s, total) || 'seatP', { n: s + 1 });
+    if (app.mode !== 'local' && !app.spectating && s === app.mySeat) {
+      return tr('seatSelfFmt', { pos });
+    }
+    return pos;
   }
 
   function persist() {
@@ -5680,6 +5789,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
         lvSel.appendChild(opt);
       }
       lvSel.value = String(app.globalAiLevel);
+    }
+    const rc = $('resultCloseBtn');
+    if (rc) {
+      rc.setAttribute('aria-label', tr('close'));
+      rc.setAttribute('title', tr('close'));
     }
     syncFeedbackLink();
     renderAll();
@@ -6739,6 +6853,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     }
 
     const cards = C.sortHand(g.hands[vs] || [], app.sortMode, g.trumpSuit);
+    handEl.dataset.count = String(cards.length);
     const legalSet = (g.phase === 'playing' && isMyTurn()) ? new Set(C.getLegalCards(g, vs)) : new Set(cards);
     const hintTarget = app.hintCard !== null ? app.hintCard : (app.evalOn && evalAllowedForSeat(vs) && app.lastEval?.type === 'play' ? app.lastEval.data.bestCard : null);
 
@@ -7080,6 +7195,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     if (!app.evalOn) {
       pill.textContent = tr('evalOff');
       pill.classList.remove('on');
+      pill.disabled = false;
+      pill.setAttribute('aria-pressed', 'false');
       const p = document.createElement('p');
       p.className = 'eval-empty';
       p.textContent = tr('evalPrompt');
@@ -7092,12 +7209,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     if (!evalAllowedForSeat(vsSeat)) {
       pill.textContent = tr('evalLocked');
       pill.classList.remove('on');
+      pill.disabled = true;
+      pill.setAttribute('aria-pressed', 'false');
       mBar.hidden = true;
       return;
     }
 
     pill.textContent = tr('evalOn');
     pill.classList.add('on');
+    pill.disabled = false;
+    pill.setAttribute('aria-pressed', 'true');
 
     if (!g || (g.phase !== 'bidding' && g.phase !== 'playing') || g.turn !== vsSeat) {
       const p = document.createElement('p');
@@ -7496,14 +7617,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
 
     for (const id of ['undoBtn', 'mUndoBtn']) $(id).addEventListener('click', handleUndo);
     for (const id of ['redoBtn', 'mRedoBtn']) $(id).addEventListener('click', handleForward);
+    const toggleEval = (openPanel) => {
+      app.evalOn = !app.evalOn;
+      persist();
+      renderAll();
+      if (app.evalOn && openPanel) openEvalView();
+    };
     for (const id of ['evalToggleBtn', 'mEvalBtn']) {
-      $(id).addEventListener('click', () => {
-        app.evalOn = !app.evalOn;
-        persist();
-        renderAll();
-        if (app.evalOn) openEvalView();
-      });
+      $(id).addEventListener('click', () => toggleEval(true));
     }
+    $('evalStatusTag')?.addEventListener('click', () => toggleEval(false));
 
     const clearNewConfirm = () => {
       app.confirmNewUntil = 0;
@@ -7527,6 +7650,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     };
     for (const id of ['newRoundBtn', 'mNewBtn']) $(id).addEventListener('click', requestNewMatch);
     $('resultNextBtn').addEventListener('click', () => startNextRound());
+    $('resultCloseBtn')?.addEventListener('click', () => {
+      app.replayActive = true;
+      renderResultOverlay();
+    });
     $('resultReplayBtn').addEventListener('click', () => {
       app.replayActive = true;
       renderResultOverlay();

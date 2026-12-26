@@ -135,7 +135,17 @@ try {
     feedbackHref: document.getElementById('feedbackLink')?.getAttribute('href'),
     firstSuitRow: document.querySelector('#deckMatrix .dm-suit')?.textContent,
     trumpSuit: window.OhHellApp?.getState()?.trumpSuit,
-    cells: document.querySelectorAll('#deckMatrix .dm-cell').length
+    cells: document.querySelectorAll('#deckMatrix .dm-cell').length,
+    tableTop: document.querySelector('.pane-table').getBoundingClientRect().top,
+    topbarTop: document.querySelector('.topbar').getBoundingClientRect().top,
+    tableLeft: document.querySelector('.pane-table').getBoundingClientRect().left,
+    topbarLeft: document.querySelector('.topbar').getBoundingClientRect().left,
+    tableHeight: document.querySelector('.pane-table').getBoundingClientRect().height,
+    sideWidth: document.querySelector('.pane-side').getBoundingClientRect().width,
+    seat0Name: document.getElementById('seat0Name')?.textContent,
+    sb0Name: document.querySelector('#scoreboardGrid .sb-name')?.textContent,
+    evalPillTag: document.getElementById('evalStatusTag')?.tagName,
+    cardW: document.querySelector('#playerHand .card-btn')?.getBoundingClientRect().width
   })`);
   assert.equal(dInfo.lang, 'zh-TW');
   assert.match(dInfo.version, /^v\d{3,} by TaiOne$/);
@@ -144,6 +154,14 @@ try {
   assert.equal(dInfo.mobileTabsHidden, true);
   assert.equal(dInfo.handSvgCount, 7, 'Default round 1 deals 7 cards');
   assert.equal(dInfo.cells, 52);
+  assert.ok(Math.abs(dInfo.tableTop - dInfo.topbarTop) <= 1, `Desktop left table top (${dInfo.tableTop}) must align with right topbar top (${dInfo.topbarTop})`);
+  assert.ok(dInfo.topbarLeft > dInfo.tableLeft + 500, 'Topbar must be tucked into right sidebar on desktop >= 960px');
+  assert.ok(dInfo.tableHeight >= 760, `Desktop table should span full viewport height (got ${dInfo.tableHeight})`);
+  assert.ok(dInfo.sideWidth >= 300 && dInfo.sideWidth <= 350, `Desktop right sidebar width should stay ~308-344px (got ${dInfo.sideWidth})`);
+  assert.ok(dInfo.cardW >= 80, `Desktop card width should scale generously (got ${dInfo.cardW})`);
+  assert.equal(dInfo.seat0Name, '南家（你）', 'Player seat must show compass label + (you)');
+  assert.equal(dInfo.sb0Name, '南家（你）', 'Scoreboard must show compass label + (you)');
+  assert.equal(dInfo.evalPillTag, 'BUTTON', '#evalStatusTag must be a real <button>, not a pseudo-button span');
   const suitSyms = ['♣', '♦', '♥', '♠'];
   assert.equal(dInfo.firstSuitRow, suitSyms[dInfo.trumpSuit], 'Trump suit must be pinned at top of Tracker!');
   assert.match(dInfo.undoText, /悔棋/);
@@ -164,11 +182,19 @@ try {
   assert.equal(hookCheck.btnDisabled, true, 'Hook Rule forbidden bid button must be disabled');
   assert.match(hookCheck.btnText, /禁叫/);
 
-  // Test Eval auto-open & switch
+  // Test Eval auto-open & toggle capsule button (#evalStatusTag)
   await desk.client.eval(`document.getElementById('evalToggleBtn').click()`);
   await wait(200);
   assert.equal(await desk.client.eval(`document.getElementById('paneSide').dataset.sideTab`), 'eval');
   assert.ok((await desk.client.eval(`document.getElementById('evalBody').textContent`)).length > 10);
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'true');
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(120);
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'false', 'Clicking #evalStatusTag must turn Eval OFF');
+  assert.equal(await desk.client.eval(`document.getElementById('evalToggleBtn').getAttribute('aria-pressed')`), 'false');
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(120);
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'true', 'Clicking #evalStatusTag again must turn Eval ON');
 
   // Test Blind 1-card forehead puzzle (p7-blind-one)
   await desk.client.eval(`window.OhHellApp.loadPuzzle('p7-blind-one')`);
@@ -200,6 +226,37 @@ try {
   await desk.client.eval(`document.getElementById('ioImportBtn').click()`);
   await wait(180);
   assert.equal(await desk.client.eval(`window.OhHellApp.getState().phase`), 'playing');
+
+  // Test round result overlay × close button (on 1-card puzzle completion)
+  await desk.client.eval(`window.OhHellApp.loadPuzzle('p7-blind-one')`);
+  await wait(180);
+  await desk.client.eval(`document.querySelector('#bidButtons button[data-bid="0"]').click()`);
+  let resOpen = { visible: false, cbOk: false, hasCompassSelf: false };
+  for (let i = 0; i < 30; i++) {
+    await wait(250);
+    const snap = await desk.client.eval(`(() => {
+      const ov = document.getElementById('roundResult');
+      if (ov && !ov.hidden) {
+        const cb = document.getElementById('resultCloseBtn');
+        const rsText = document.getElementById('resultScores')?.textContent || '';
+        return { visible: true, cbOk: cb && cb.tagName === 'BUTTON' && cb.getBoundingClientRect().width >= 30, hasCompassSelf: rsText.includes('南家（你）') };
+      }
+      const st = window.OhHellApp?.getState();
+      if (st?.phase === 'playing') {
+        const c = document.querySelector('#playerHand .card-btn');
+        if (c && !document.getElementById('actionBtn')?.disabled) document.getElementById('actionBtn').click();
+        else if (c && document.getElementById('turnBanner')?.textContent?.includes('輪到你')) { c.click(); }
+      }
+      return { visible: false, cbOk: false, hasCompassSelf: false };
+    })()`);
+    if (snap.visible) { resOpen = snap; break; }
+  }
+  assert.equal(resOpen.visible, true, 'Round result overlay must appear after 1-card puzzle finishes');
+  assert.equal(resOpen.cbOk, true, 'Result overlay must have visible × close button');
+  assert.equal(resOpen.hasCompassSelf, true, 'Result scoreboard must include player compass label 南家（你）');
+  await desk.client.eval(`document.getElementById('resultCloseBtn').click()`);
+  await wait(120);
+  assert.equal(await desk.client.eval(`document.getElementById('roundResult').hidden`), true, 'Clicking × must dismiss result overlay so player can inspect table');
 
   // Test Solo -> Pass & Play ensures >= 2 humans and shows #passCurtain when switching
   await desk.client.eval(`window.OhHellApp.setMode('local')`);
@@ -266,7 +323,7 @@ try {
   assert.equal(await off.client.eval(`document.querySelectorAll('#playerHand svg.pcard-svg').length`), 7);
 
   assert.equal(errors.length, 0, 'Browser errors:\n' + errors.join('\n'));
-  console.log(`PASS e2e-edge: desktop(1280x800)=0px, mobile(390x844)=${mOverflow0}px, rtl-ar=0px, 4-tabs-keep-sel=OK, hook-disabled=OK, blind-forehead=OK, qr-svg=${qrCheck.w}x${qrCheck.h}, io=OK, p2p-sra=OK, offline-file=OK, errors=0`);
+  console.log(`PASS e2e-edge: desktop(1280x800)=0px(fullH=${Math.round(dInfo.tableHeight)},sideW=${Math.round(dInfo.sideWidth)},cardW=${Math.round(dInfo.cardW)}), mobile(390x844)=${mOverflow0}px, rtl-ar=0px, seat-compass=OK, eval-pill-toggle=OK, result-close=OK, 4-tabs-keep-sel=OK, hook-disabled=OK, blind-forehead=OK, qr-svg=${qrCheck.w}x${qrCheck.h}, io=OK, p2p-sra=OK, offline-file=OK, errors=0`);
 } catch (err) {
   console.error('FAIL e2e-edge:', err);
   process.exitCode = 1;
