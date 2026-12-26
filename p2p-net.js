@@ -37,12 +37,29 @@
   function filterForSpectator(msg) {
     if (!msg || typeof msg !== 'object') return null;
     if (root.MentalPoker && !root.MentalPoker.sanitizeForSpectator(msg)) return null;
-    if (msg.type === 'private_hand' || msg.type === 'blind_forehead_key' || msg.type === 'mp_card_key_private') return null;
-    if (msg.type === 'state_sync' && msg.state) {
-      // Deep-sanitize hidden hand arrays so spectators never receive concealed cards
+    if (msg.type === 'mp_card_key' && msg.scope !== 'public') return null;
+    if (
+      msg.type === 'private_hand' ||
+      msg.type === 'blind_forehead_key' ||
+      msg.type === 'mp_card_key_private' ||
+      msg.type === 'mp_hand_private' ||
+      msg.type === 'mp_key_handover'
+    ) return null;
+    if (msg.type === 'state_sync' && msg.state && typeof msg.state === 'object') {
+      // Deep-sanitize hidden hand arrays and strip side channels so spectators never receive concealed cards
       const st = Object.assign({}, msg.state);
       st.hands = Array.isArray(st.hands) ? st.hands.map(h => Array.isArray(h) ? h.map(() => -1) : []) : [];
       st.handCounts = Array.isArray(st.handCounts) ? st.handCounts.slice() : st.hands.map(h => h.length);
+      delete st.initialHands;
+      delete st.actionLog;
+      delete st.seenReqIds;
+      delete st.undoStack;
+      delete st.redoStack;
+      delete st.seed;
+      delete st.deck;
+      delete st.proof;
+      delete st.lastProofBundle;
+      delete st.visibleOpponentCards;
       return Object.assign({}, msg, { state: st });
     }
     return msg;
@@ -259,7 +276,7 @@
             if (entry.role === 'spectator') {
               if (this.spectatorIds.size >= MAX_SPECTATORS) {
                 entry.send({ type: '_rejected', reason: 'spectator_full' });
-                setTimeout(() => pc.close(), 120);
+                setTimeout(() => { if (!this.closed) { try { pc.close(); } catch { /* ignore */ } } }, 120);
                 return;
               }
               this.spectatorIds.add(remoteId);
@@ -343,7 +360,7 @@
 
     close() {
       this.closed = true;
-      if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+      if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
       for (const entry of this.conns.values()) {
         try { entry.close(); } catch { /* ignore */ }
       }

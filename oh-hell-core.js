@@ -65,13 +65,15 @@
 
   function normalizeRules(input) {
     const r = input && typeof input === 'object' ? input : {};
-    const numPlayers = Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS, Number(r.numPlayers) || 4));
+    const rawN = Number(r.numPlayers);
+    const numPlayers = Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS, Number.isFinite(rawN) ? Math.trunc(rawN) : 4));
     const ladderMode = ['7_1_7', '1_7_1', '1_max', '5_1'].includes(r.ladderMode) ? r.ladderMode : '7_1_7';
     const scoringMode = ['standard', 'squared', 'penalty'].includes(r.scoringMode) ? r.scoringMode : 'standard';
     const hookRule = r.hookRule !== false;
     const blindOneCard = Boolean(r.blindOneCard);
     const maxSafe = maxTricksWithTrump(numPlayers);
-    let maxCap = Number(r.maxCap) || 7;
+    const rawCap = Number(r.maxCap);
+    let maxCap = Number.isFinite(rawCap) && rawCap > 0 ? Math.trunc(rawCap) : 7;
     if (ladderMode === '5_1') maxCap = Math.min(5, maxSafe);
     else if (ladderMode === '1_max') {
       if (numPlayers === 4 && maxCap === 13) maxCap = 13; // Optional 13-card NT finale for 4P
@@ -336,7 +338,10 @@
       actionLog: copiedLog,
       puzzleId: st.puzzleId || null,
       cryptoProofOk: st.cryptoProofOk === undefined ? null : st.cryptoProofOk,
-      blindRevealed: Boolean(st.blindRevealed)
+      blindRevealed: Boolean(st.blindRevealed),
+      seq: Number.isInteger(st.seq) ? st.seq : 0,
+      controllerEpoch: Number.isInteger(st.controllerEpoch) ? st.controllerEpoch : 0,
+      seenReqIds: Array.isArray(st.seenReqIds) ? st.seenReqIds.slice(-64) : []
     };
   }
 
@@ -345,11 +350,19 @@
     const rules = normalizeRules(o.rules || DEFAULT_RULES);
     const numPlayers = rules.numPlayers;
     const ladder = Array.isArray(o.ladder) && o.ladder.length > 0 ? o.ladder.slice() : buildLadder(rules);
-    const roundIndex = Math.max(0, Math.min(ladder.length - 1, Number(o.roundIndex) || 0));
-    const k = o.k != null ? Math.max(1, Math.min(Math.floor(DECK_SIZE / numPlayers), Number(o.k))) : ladder[roundIndex];
-    const dealer = ((Number(o.dealer) || 0) % numPlayers + numPlayers) % numPlayers;
+    const rawIdx = Number(o.roundIndex);
+    const roundIndex = Math.max(0, Math.min(ladder.length - 1, Number.isFinite(rawIdx) ? Math.trunc(rawIdx) : 0));
+    const rawK = Number(o.k);
+    const k = o.k != null && Number.isFinite(rawK)
+      ? Math.max(1, Math.min(Math.floor(DECK_SIZE / numPlayers), Math.trunc(rawK)))
+      : ladder[roundIndex];
+    const rawDealer = Number(o.dealer);
+    const dealer = (((Number.isFinite(rawDealer) ? Math.trunc(rawDealer) : 0) % numPlayers) + numPlayers) % numPlayers;
     const matchScores = Array.isArray(o.matchScores) && o.matchScores.length === numPlayers
-      ? o.matchScores.map(v => normZero(Number(v) || 0))
+      ? o.matchScores.map(v => {
+          const n = Number(v);
+          return normZero(Number.isFinite(n) ? Math.round(n) : 0);
+        })
       : new Array(numPlayers).fill(0);
 
     let hands;
@@ -419,7 +432,10 @@
       actionLog: [],
       puzzleId: o.puzzleId || null,
       cryptoProofOk: null,
-      blindRevealed: phase !== 'bidding' || !(rules.blindOneCard && k === 1)
+      blindRevealed: phase !== 'bidding' || !(rules.blindOneCard && k === 1),
+      seq: Number.isInteger(o.seq) && o.seq >= 0 ? o.seq : 0,
+      controllerEpoch: Number.isInteger(o.controllerEpoch) && o.controllerEpoch >= 0 ? o.controllerEpoch : 0,
+      seenReqIds: []
     };
   }
 
@@ -433,25 +449,34 @@
       roundIndex: 0,
       dealer: o.dealer != null ? o.dealer : 0,
       matchScores: new Array(rules.numPlayers).fill(0),
-      rng: o.rng
+      rng: o.rng,
+      seq: o.seq,
+      controllerEpoch: o.controllerEpoch
     });
   }
 
   function createNextRound(prevState, opts) {
     const o = opts || {};
     const nextIdx = prevState.roundIndex + 1;
-    if (nextIdx >= prevState.ladder.length) return createMatch({ rules: prevState.rules, rng: o.rng });
+    const nextSeq = Number.isInteger(o.seq) ? o.seq : (Number.isInteger(prevState.seq) ? prevState.seq + 1 : 0);
+    const nextEpoch = Number.isInteger(o.controllerEpoch) ? o.controllerEpoch : (Number.isInteger(prevState.controllerEpoch) ? prevState.controllerEpoch : 0);
+    if (nextIdx >= prevState.ladder.length) return createMatch({ rules: prevState.rules, rng: o.rng, seq: nextSeq, controllerEpoch: nextEpoch });
     return createRound({
       rules: prevState.rules,
       ladder: prevState.ladder,
       roundIndex: nextIdx,
       dealer: nextSeat(prevState.dealer, prevState.numPlayers),
       matchScores: prevState.matchScores.slice(),
-      rng: o.rng
+      rng: o.rng,
+      seq: nextSeq,
+      controllerEpoch: nextEpoch
     });
   }
 
   function finalizeRound(state) {
+    if (state.phase === 'round_end' || state.phase === 'match_end') {
+      return state.lastRoundScore || [];
+    }
     const rows = [];
     for (let s = 0; s < state.numPlayers; s++) {
       const bid = state.bids[s] ?? 0;
@@ -487,14 +512,15 @@
 
   function submitBid(state, seat, bid) {
     if (state.phase !== 'bidding') throw new Error('Not in bidding phase');
-    if (state.turn !== seat) throw new Error('Not seat turn to bid');
-    const b = Number(bid);
-    if (!Number.isInteger(b) || b < 0 || b > state.k) throw new Error('Bid out of range');
+    if (!Number.isInteger(seat) || state.turn !== seat) throw new Error('Not seat turn to bid');
+    if (typeof bid !== 'number' || !Number.isInteger(bid) || bid < 0 || bid > state.k) throw new Error('Bid out of range');
+    const b = bid;
     const forbidden = getForbiddenBid(state, seat);
     if (forbidden !== null && b === forbidden) throw new Error('Forbidden by Hook Rule');
 
     state.bids[seat] = b;
     state.actionLog.push({ type: 'bid', seat, bid: b, forbidden });
+    state.seq = (Number.isInteger(state.seq) ? state.seq : 0) + 1;
 
     const { count } = sumBidsPlaced(state.bids);
     if (count === state.numPlayers) {
@@ -510,7 +536,8 @@
 
   function playCard(state, seat, card) {
     if (state.phase !== 'playing') throw new Error('Not in playing phase');
-    if (state.turn !== seat) throw new Error('Not seat turn to play');
+    if (!Number.isInteger(seat) || state.turn !== seat) throw new Error('Not seat turn to play');
+    if (!Number.isInteger(card)) throw new Error('Invalid card id: ' + card);
     const legal = getLegalCards(state, seat);
     if (!legal.includes(card)) throw new Error('Illegal card play: ' + card);
 
@@ -519,6 +546,7 @@
     state.handCounts[seat] = state.hands[seat].length;
     state.currentTrick.push({ seat, card });
     state.actionLog.push({ type: 'play', seat, card, trickNo: state.trickNo });
+    state.seq = (Number.isInteger(state.seq) ? state.seq : 0) + 1;
 
     if (state.currentTrick.length < state.numPlayers) {
       state.turn = nextSeat(seat, state.numPlayers);
@@ -560,7 +588,7 @@
       : (Array.isArray(state.hands[viewerSeat]) ? state.hands[viewerSeat].slice() : []);
 
     let visibleOpponentCards = null;
-    if (blindBid) {
+    if (blindBid && viewerSeat >= 0) {
       visibleOpponentCards = [];
       for (let s = 0; s < state.numPlayers; s++) {
         visibleOpponentCards.push(s === viewerSeat ? null : (state.hands[s][0] ?? null));
@@ -602,6 +630,113 @@
       matchScores: state.matchScores.slice(),
       remainingTricks: Math.max(0, state.k - state.completedTricks.length)
     };
+  }
+
+  // Authoritative outlet sanitizer for P2P clients and spectators.
+  // Never leaks initialHands, actionLog, seenReqIds, seed, deck, proof, or concealed hands.
+  function sanitizeStateForPlayer(state, viewerSeat) {
+    if (!state || typeof state !== 'object') return null;
+    const isSpectator = !Number.isInteger(viewerSeat) || viewerSeat < 0;
+    const blindBid = isBlindBiddingRound(state);
+    const safeHands = (Array.isArray(state.hands) ? state.hands : []).map((h, s) => {
+      const arr = Array.isArray(h) ? h : [];
+      if (isSpectator) return arr.map(() => -1);
+      if (blindBid) return s === viewerSeat ? arr.map(() => -1) : arr.slice();
+      return s === viewerSeat ? arr.slice() : arr.map(() => -1);
+    });
+    return {
+      rules: Object.assign({}, state.rules),
+      numPlayers: state.numPlayers,
+      ladder: Array.isArray(state.ladder) ? state.ladder.slice() : [],
+      roundIndex: state.roundIndex,
+      k: state.k,
+      dealer: state.dealer,
+      matchScores: Array.isArray(state.matchScores) ? state.matchScores.slice() : [],
+      startMatchScores: Array.isArray(state.startMatchScores) ? state.startMatchScores.slice() : [],
+      hands: safeHands,
+      handCounts: Array.isArray(state.hands) ? state.hands.map(h => Array.isArray(h) ? h.length : 0) : [],
+      trumpCard: state.trumpCard === undefined ? null : state.trumpCard,
+      trumpSuit: state.trumpSuit === undefined ? -1 : state.trumpSuit,
+      bids: Array.isArray(state.bids) ? state.bids.slice() : [],
+      tricksWon: Array.isArray(state.tricksWon) ? state.tricksWon.slice() : [],
+      trickNo: state.trickNo,
+      leader: state.leader,
+      turn: state.turn,
+      phase: state.phase,
+      currentTrick: Array.isArray(state.currentTrick) ? state.currentTrick.map(p => ({ seat: p.seat, card: p.card })) : [],
+      completedTricks: Array.isArray(state.completedTricks) ? state.completedTricks.map(t => ({
+        trickNo: t.trickNo,
+        leader: t.leader,
+        winner: t.winner,
+        leadSuit: t.leadSuit,
+        plays: Array.isArray(t.plays) ? t.plays.map(p => ({ seat: p.seat, card: p.card })) : []
+      })) : [],
+      lastRoundScore: state.lastRoundScore ? state.lastRoundScore.map(r => Object.assign({}, r)) : null,
+      finalStandings: state.finalStandings ? state.finalStandings.map(r => Object.assign({}, r)) : null,
+      cryptoProofOk: state.cryptoProofOk === undefined ? null : state.cryptoProofOk,
+      blindRevealed: Boolean(state.blindRevealed),
+      seq: Number.isInteger(state.seq) ? state.seq : 0,
+      controllerEpoch: Number.isInteger(state.controllerEpoch) ? state.controllerEpoch : 0
+    };
+  }
+
+  function bumpControllerEpoch(state) {
+    if (!state || typeof state !== 'object') return state;
+    state.controllerEpoch = (Number.isInteger(state.controllerEpoch) ? state.controllerEpoch : 0) + 1;
+    state.seq = (Number.isInteger(state.seq) ? state.seq : 0) + 1;
+    return state;
+  }
+
+  function recordReqId(state, reqId) {
+    if (typeof reqId !== 'string' || !reqId) return;
+    if (!Array.isArray(state.seenReqIds)) state.seenReqIds = [];
+    state.seenReqIds.push(reqId);
+    if (state.seenReqIds.length > 64) state.seenReqIds.splice(0, state.seenReqIds.length - 64);
+  }
+
+  // Idempotent, sequence- and epoch-checked state transition helper.
+  // Checks reqId, stale seq, and controllerEpoch BEFORE terminal-phase checks.
+  function applyAction(state, action) {
+    if (!state || !action || typeof action !== 'object') return { ok: false, state, reason: 'invalid' };
+    const curSeq = Number.isInteger(state.seq) ? state.seq : 0;
+    const curEpoch = Number.isInteger(state.controllerEpoch) ? state.controllerEpoch : 0;
+    if (typeof action.reqId === 'string' && action.reqId && Array.isArray(state.seenReqIds) && state.seenReqIds.includes(action.reqId)) {
+      return { ok: false, state, reason: 'duplicate' };
+    }
+    if (typeof action.seq === 'number' && Number.isFinite(action.seq) && action.seq < curSeq) {
+      return { ok: false, state, reason: 'stale_seq' };
+    }
+    if (typeof action.controllerEpoch === 'number' && Number.isFinite(action.controllerEpoch) && action.controllerEpoch < curEpoch) {
+      return { ok: false, state, reason: 'stale_epoch' };
+    }
+    if (action.type === 'undo' && action.snapshot && typeof action.snapshot === 'object') {
+      const restored = cloneState(action.snapshot);
+      restored.seq = curSeq + 1;
+      restored.controllerEpoch = curEpoch;
+      restored.seenReqIds = Array.isArray(state.seenReqIds) ? state.seenReqIds.slice(-64) : [];
+      recordReqId(restored, action.reqId);
+      return { ok: true, state: restored, reason: 'undo' };
+    }
+    if (!Number.isInteger(action.seat)) return { ok: false, state, reason: 'bad_seat' };
+    if (action.type === 'bid') {
+      try {
+        submitBid(state, action.seat, action.bid);
+        recordReqId(state, action.reqId);
+        return { ok: true, state, reason: 'bid' };
+      } catch (err) {
+        return { ok: false, state, reason: err && err.message ? err.message : 'illegal_bid' };
+      }
+    }
+    if (action.type === 'play') {
+      try {
+        const res = playCard(state, action.seat, action.card);
+        recordReqId(state, action.reqId);
+        return { ok: true, state, res, reason: 'play' };
+      } catch (err) {
+        return { ok: false, state, reason: err && err.message ? err.message : 'illegal_play' };
+      }
+    }
+    return { ok: false, state, reason: 'unknown_type' };
   }
 
   function getLegalCardsFromVisible(vs) {
@@ -709,12 +844,18 @@
       if (map.BIDS) {
         for (const tok of map.BIDS.split(',').filter(Boolean)) {
           const [sStr, bStr] = tok.split(':');
+          if (sStr === undefined || sStr.trim() === '' || bStr === undefined || bStr.trim() === '') {
+            return { ok: false, error: 'Malformed bid token: ' + tok };
+          }
           submitBid(st, Number(sStr), Number(bStr));
         }
       }
       if (map.PLAYS) {
         for (const tok of map.PLAYS.split(',').filter(Boolean)) {
           const [sStr, cStr] = tok.split(':');
+          if (sStr === undefined || sStr.trim() === '' || !cStr) {
+            return { ok: false, error: 'Malformed play token: ' + tok };
+          }
           const cid = PC.parseCard(cStr);
           if (cid < 0) return { ok: false, error: 'Invalid played card: ' + cStr };
           playCard(st, Number(sStr), cid);
@@ -1017,6 +1158,9 @@
     finalizeRound,
     submitBid,
     playCard,
+    applyAction,
+    bumpControllerEpoch,
+    sanitizeStateForPlayer,
     createVisibleState,
     encodeRecord,
     decodeRecord,

@@ -85,3 +85,26 @@ node tools/publish-app.mjs oh-hell --publish --auto-queue
 - **正式網址 / Pages**：[https://peterkuo.github.io/oh-hell/](https://peterkuo.github.io/oh-hell/)（`main` / `/` 已啟用）
 - **交付版本**：`v001`（程式提交 `92090dbfe35a2581f26fa8b886ed5abd1107fd0b`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## 七點式靜態審查與 1,000 局無頭壓測驗收（2026-12-26）
+- **修復檔案（最小局部 Diff，不升版）**：`oh-hell-core.js`、`oh-hell-ai.js`、`p2p-net.js`、`app.js`、`offline.html`（重建），新增 `tools/state-test.mjs`。
+- **已修復問題（共 12 項）**：
+  1. `oh-hell-core.js`：`normalizeRules`/`createRound` 補齊 `Number.isFinite` 與整數截斷防護，防止浮點／`NaN`／`Infinity` 穿透。
+  2. `oh-hell-core.js`：`submitBid`/`playCard`/`decodeRecord` 嚴格拒絕 `null`/`boolean`/空字串/非整數（避免 `Number('')`/`Number(null)` 靜默變 `0`）。
+  3. `oh-hell-core.js`：`finalizeRound` 補上終局冪等早退防護，避免重複呼叫雙倍累加分數。
+  4. `oh-hell-core.js`：`createVisibleState` 在額頭牌 1 張盲叫輪對觀戰者（`viewerSeat < 0`）改回傳 `visibleOpponentCards: null`，防止觀戰漏牌。
+  5. `oh-hell-core.js`：新增純 JSON 狀態欄位（`seq`、`controllerEpoch`、`seenReqIds` 上限 64）與 `applyAction`、`bumpControllerEpoch`、`sanitizeStateForPlayer`（冪等／舊 `seq`／舊 `controllerEpoch` 檢查置於終局判斷之前；Undo 還原必遞增 `seq`；`createNextRound` 延續 `seq`）。
+  6. `oh-hell-ai.js`：`exactSearchWorld` 補空手牌安全早退防護。
+  7. `p2p-net.js`：`filterForSpectator` 內建機密訊息黑名單（不依賴全域 `MentalPoker`），並在 `state_sync` 同步清除 `initialHands`/`actionLog`/`seenReqIds`/`undoStack`/`redoStack`/`seed`/`deck`/`proof`/`lastProofBundle`/`visibleOpponentCards`；`close()` 清空 `heartbeatTimer` 並防護延遲 `pc.close()`。
+  8. `app.js`：`scheduleNextStep`/`runAiTurn` 與 `trickPauseTimer` 綁定 `{ seq, epoch, roundIndex, trickNo, turn, phase }` 令牌防幽靈計時器觸發；`performUndo`/`handleForward` 維持單調遞增 `seq`。
+  9. `app.js`：P2P 客端 `applyBid`/`applyPlay` 改為僅 `sendTo` 房主（含 `reqId`/`seq`/`roundIndex`/`controllerEpoch`）不再本地突變脫敏快照；房主 `onMessage` 改嚴格驗 `Number.isInteger(senderSeat) && senderSeat === msg.seat`（修復 `undefined === undefined` 權限穿透）並經 `C.applyAction` 驗權、去重、`syncSeq` 單調廣播與 `applyIncomingStateSync` 舊包丟棄。
+  10. `app.js`：`closeTransport()` 集中清除所有計時器、`pendingUndoReq`、重置 `mySeat = 0`/`p2pSyncedSeq = -1`/`lastProofBundle`；新增 `resetRemoteSeatsToAi()` 於離房／切回單機呼叫；斷線逾時改為交棒 AI 並呼叫 `scheduleNextStep()`（移除局中誤呼叫 `finalizeRound`）。
+  11. `app.js`：`renderSeats` 補 `app.curtainSeat === null` 防遮罩開啟時 DOM 殘留額頭牌；`renderTracker` 移除 `played.add(-1)` 修正盲叫輪已出牌數誤計 +1；`ioImportBtn` 同步重置 `scoreRecordedForMatch`。
+  12. `app.js`：全域 `?` 快捷鍵補 `dialog[open]` 檢查防止彈窗疊開。
+- **驗證結果（全部 0 error）**：
+  - `node tools/state-test.mjs`：`PASS: [oh-hell] 1000 games, 0 errors`
+  - `node tools/offline.mjs`：已重建 `offline.html`
+  - `node --test tools/verify.mjs`：17/17 PASS
+  - `node ..\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\oh-hell --strict`：0 error, 0 warn
+  - `node tools/test-properties.mjs` / `test-differential.mjs` / `test-mutation.mjs` (12/12 KILLED) / `test-crypto-p2p.mjs` / `test-e2e-edge.mjs`：全數 PASS（0 browser error）
+- `[KNOWN_BUGS_CANDIDATE]` [結算函式非冪等重複加分] `finalizeRound`／結算函式未檢查是否已處於終局狀態，遭重複呼叫（逾時與正常結束競態或外部重觸發）會雙倍累加分數 -> 結算入口必先檢終局態並直接回傳既定結果，絕不二次寫入分數。

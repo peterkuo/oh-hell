@@ -600,6 +600,11 @@
       return myScore - oppScore * 0.15 - Math.abs(won[targetSeat] - bids[targetSeat]) * 0.2;
     }
     const h = hands[turn];
+    if (!h || h.length === 0) {
+      const myScore = C.scoreRoundForSeat(bids[targetSeat], won[targetSeat], scoringMode);
+      const oppScore = leaderOpp >= 0 ? C.scoreRoundForSeat(bids[leaderOpp], won[leaderOpp], scoringMode) : 0;
+      return myScore - oppScore * 0.15 - Math.abs(won[targetSeat] - bids[targetSeat]) * 0.2;
+    }
     const leadSuit = curTrick.length > 0 ? PC.suitOf(curTrick[0].card) : -1;
     let legal = leadSuit >= 0 ? h.filter(c => PC.suitOf(c) === leadSuit) : h;
     if (legal.length === 0) legal = h;
