@@ -139,3 +139,12 @@ node tools/publish-app.mjs oh-hell --publish --auto-queue
   - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\oh-hell`：0 error(s), 0 warn(s)
   - `node tools/test-e2e-edge.mjs`：`PASS e2e-edge: desktop(1280x800)=0px(fullH=782,sideW=344,cardW=87), mobile(390x844)=0px, rtl-ar=0px, seat-compass=OK, eval-pill-toggle=OK, result-close=OK, 4-tabs-keep-sel=OK, hook-disabled=OK, blind-forehead=OK, qr-svg=184x184, io=OK, p2p-sra=OK, offline-file=OK, errors=0`
 - **待實機檢核**：iOS Safari / Android Chrome 實體裝置之安全區與直橫向切換、跨網路 WebRTC P2P。
+
+## Wave 2 撲克家族對齊（v004，2026-12-27）
+- **版本**：`v003` → `v004`（同步 `version.js`、`index.html`、`feedbackLink` `v=v004` 與重建 `offline.html`）。
+- **完成項目**：
+  1. **P2P 連線大廳收斂**：`#modeDialog #p2pLobbyBox` 補齊 `<h4 class="p2p-lobby-title" data-text="p2pLobbyTitle">`（全 18 語系 `連線大廳`），單機首屏維持純淨並保留完整 Mental Poker / WebRTC 流程。
+  2. **`R163` 綠絨桌校準護眼主題**：新增 6 組校準色票（`warm`/`parchment`/`moss`/`stone`/`pineDark`/`walnut`）與自訂色 `<input type="color">`（相對亮度自動計算文字對比 ≥ 7:1），持久化於 `oh-hell:v1:state`，完成深色模式 token 化（記牌矩陣、計分板、評估標籤、結果明細、Toast 與 `.act-btn.primary`，桌牌 SVG 維持純白）與 `trackerSuitColor()`。
+  3. **桌機側欄可調寬與容器響應**：新增 `#paneResizer`（`300px`..`min(640px, 50vw)`，支援拖曳、RTL、`dblclick` 重置 `344px`、`ArrowLeft/ArrowRight/Home/End`，持久化 `sideWidth`）與 `.pane-side` `container-type: inline-size; container-name: side;` + `@container side` 縮放。
+  4. **穩定性規範對齊**：`#helpDialog` 移至首個 `<dialog>`（`R168` 歸零警告）、`@media screen { [hidden] { display: none !important; } }`（`R105`）、`.app-toast` 預設 `display: none` 並錨定頂部安全區（`R154`）、`.room-input` `flex-shrink: 0; max-width: 100%`；`tools/test-e2e-edge.mjs` 補 `--disable-extensions`、`Browser.setDownloadBehavior: deny`（`R115`）與 `R163`/`R168`/`#paneResizer`/連線大廳斷言。
+  5. **18 語系補齊**：`locales.js` 透過 `Object.assign` 補齊 10 個 R163 / 連線大廳 / 側欄縮放鍵。

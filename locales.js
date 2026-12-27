@@ -850,6 +850,226 @@ for (const [code, over] of Object.entries(_overrides)) {
   messages[code] = Object.assign({}, _baseEn, over);
 }
 
+
+const _r163Extra = {
+  "en": {
+    "p2pLobbyTitle": "Online Lobby",
+    "shellTheme": "Background & panel eye-care tint",
+    "shellWarm": "Warm Cream",
+    "shellParchment": "Soft Parchment",
+    "shellMoss": "Forest Mist",
+    "shellStone": "Stone Gray",
+    "shellPineDark": "Pine Ink",
+    "shellWalnut": "Walnut Dark",
+    "shellCustom": "Custom color",
+    "resizeSidebar": "Resize sidebar"
+  },
+  "zh-TW": {
+    "p2pLobbyTitle": "連線大廳",
+    "shellTheme": "背景與功能區護眼配色",
+    "shellWarm": "暖米白",
+    "shellParchment": "柔暖羊皮紙",
+    "shellMoss": "森霧淺綠",
+    "shellStone": "霧石淺灰",
+    "shellPineDark": "松林深墨",
+    "shellWalnut": "胡桃暗木",
+    "shellCustom": "自訂色票",
+    "resizeSidebar": "調整右側欄寬度"
+  },
+  "zh-CN": {
+    "p2pLobbyTitle": "联机大厅",
+    "shellTheme": "背景与功能区护眼配色",
+    "shellWarm": "暖米白",
+    "shellParchment": "柔暖羊皮纸",
+    "shellMoss": "森雾浅绿",
+    "shellStone": "雾石浅灰",
+    "shellPineDark": "松林深墨",
+    "shellWalnut": "胡桃暗木",
+    "shellCustom": "自定义色板",
+    "resizeSidebar": "调整右侧栏宽度"
+  },
+  "ja": {
+    "p2pLobbyTitle": "オンラインロビー",
+    "shellTheme": "背景・パネルの目に優しい配色",
+    "shellWarm": "ウォームクリーム",
+    "shellParchment": "ソフトパーチメント",
+    "shellMoss": "フォレストミスト",
+    "shellStone": "ストーングレー",
+    "shellPineDark": "パインインク",
+    "shellWalnut": "ウォールナット暗木",
+    "shellCustom": "カスタム色",
+    "resizeSidebar": "サイドバー幅を調整"
+  },
+  "ko": {
+    "p2pLobbyTitle": "온라인 로비",
+    "shellTheme": "배경 및 패널 눈 보호 색상",
+    "shellWarm": "웜 크림",
+    "shellParchment": "소프트 양피지",
+    "shellMoss": "포레스트 미스트",
+    "shellStone": "스톤 그레이",
+    "shellPineDark": "파인 잉크",
+    "shellWalnut": "월넛 다크",
+    "shellCustom": "사용자 지정 색상",
+    "resizeSidebar": "사이드바 너비 조절"
+  },
+  "es": {
+    "p2pLobbyTitle": "Sala en línea",
+    "shellTheme": "Tono suave para fondo y paneles",
+    "shellWarm": "Crema cálido",
+    "shellParchment": "Pergamino suave",
+    "shellMoss": "Niebla bosque",
+    "shellStone": "Gris piedra",
+    "shellPineDark": "Tinta pino",
+    "shellWalnut": "Nogal oscuro",
+    "shellCustom": "Color personalizado",
+    "resizeSidebar": "Ajustar ancho del panel"
+  },
+  "pt": {
+    "p2pLobbyTitle": "Lobby Online",
+    "shellTheme": "Tom confortável de fundo e painéis",
+    "shellWarm": "Creme quente",
+    "shellParchment": "Pergaminho suave",
+    "shellMoss": "Névoa floresta",
+    "shellStone": "Cinza pedra",
+    "shellPineDark": "Tinta pinho",
+    "shellWalnut": "Nogueira escura",
+    "shellCustom": "Cor personalizada",
+    "resizeSidebar": "Ajustar largura da barra lateral"
+  },
+  "fr": {
+    "p2pLobbyTitle": "Salon en ligne",
+    "shellTheme": "Teinte reposante (fond et panneaux)",
+    "shellWarm": "Crème chaude",
+    "shellParchment": "Parchemin doux",
+    "shellMoss": "Brume forêt",
+    "shellStone": "Gris pierre",
+    "shellPineDark": "Encre pin",
+    "shellWalnut": "Noyer sombre",
+    "shellCustom": "Couleur personnalisée",
+    "resizeSidebar": "Redimensionner la barre latérale"
+  },
+  "de": {
+    "p2pLobbyTitle": "Online-Lobby",
+    "shellTheme": "Augenschonender Hintergrundton",
+    "shellWarm": "Warmes Creme",
+    "shellParchment": "Sanftes Pergament",
+    "shellMoss": "Waldnebel",
+    "shellStone": "Steingrau",
+    "shellPineDark": "Kieferntinte",
+    "shellWalnut": "Walnuss Dunkel",
+    "shellCustom": "Eigene Farbe",
+    "resizeSidebar": "Seitenleiste skalieren"
+  },
+  "it": {
+    "p2pLobbyTitle": "Lobby online",
+    "shellTheme": "Tinta riposante sfondo e pannelli",
+    "shellWarm": "Crema caldo",
+    "shellParchment": "Pergamena morbida",
+    "shellMoss": "Nebbia bosco",
+    "shellStone": "Grigio pietra",
+    "shellPineDark": "Inchiostro pino",
+    "shellWalnut": "Noce scuro",
+    "shellCustom": "Colore personalizzato",
+    "resizeSidebar": "Ridimensiona barra laterale"
+  },
+  "ru": {
+    "p2pLobbyTitle": "Онлайн-лобби",
+    "shellTheme": "Комфортный оттенок фона и панелей",
+    "shellWarm": "Тёплый крем",
+    "shellParchment": "Мягкий пергамент",
+    "shellMoss": "Лесной туман",
+    "shellStone": "Каменный серый",
+    "shellPineDark": "Хвойная тьма",
+    "shellWalnut": "Тёмный орех",
+    "shellCustom": "Свой цвет",
+    "resizeSidebar": "Изменить ширину боковой панели"
+  },
+  "tr": {
+    "p2pLobbyTitle": "Çevrimiçi Lobi",
+    "shellTheme": "Göz yormayan arka plan ve panel tonu",
+    "shellWarm": "Sıcak Krem",
+    "shellParchment": "Yumuşak Parşömen",
+    "shellMoss": "Orman Sisi",
+    "shellStone": "Taş Grisi",
+    "shellPineDark": "Çam Mürekkebi",
+    "shellWalnut": "Koyu Ceviz",
+    "shellCustom": "Özel renk",
+    "resizeSidebar": "Kenar çubuğunu yeniden boyutlandır"
+  },
+  "ar": {
+    "p2pLobbyTitle": "غرفة اللعب عبر الإنترنت",
+    "shellTheme": "لون مريح للعين للخلفية واللوحات",
+    "shellWarm": "كريمي دافئ",
+    "shellParchment": "رقّ ناعم",
+    "shellMoss": "ضباب الغابة",
+    "shellStone": "رمادي حجري",
+    "shellPineDark": "حبر الصنوبر",
+    "shellWalnut": "جوز داكن",
+    "shellCustom": "لون مخصص",
+    "resizeSidebar": "تغيير عرض الشريط الجانبي"
+  },
+  "hi": {
+    "p2pLobbyTitle": "ऑनलाइन लॉबी",
+    "shellTheme": "आँखों के लिए आरामदेह पृष्ठभूमि रंग",
+    "shellWarm": "वॉर्म क्रीम",
+    "shellParchment": "सॉफ़्ट पार्चमेंट",
+    "shellMoss": "फ़ॉरेस्ट मिस्ट",
+    "shellStone": "स्टोन ग्रे",
+    "shellPineDark": "पाइन इंक",
+    "shellWalnut": "डार्क वॉलनट",
+    "shellCustom": "कस्टम रंग",
+    "resizeSidebar": "साइडबार की चौड़ाई बदलें"
+  },
+  "bn": {
+    "p2pLobbyTitle": "অনলাইন লবি",
+    "shellTheme": "চোখ-আরামদায়ক পটভূমি ও প্যানেল রং",
+    "shellWarm": "ওয়ার্ম ক্রিম",
+    "shellParchment": "সফট পার্চমেন্ট",
+    "shellMoss": "ফরেস্ট মিস্ট",
+    "shellStone": "স্টোন গ্রে",
+    "shellPineDark": "পাইন ইঙ্ক",
+    "shellWalnut": "ডার্ক ওয়ালনাট",
+    "shellCustom": "কাস্টম রং",
+    "resizeSidebar": "সাইডবারের প্রস্থ পরিবর্তন করুন"
+  },
+  "id": {
+    "p2pLobbyTitle": "Lobi Online",
+    "shellTheme": "Warna latar & panel ramah mata",
+    "shellWarm": "Krem Hangat",
+    "shellParchment": "Perkamen Lembut",
+    "shellMoss": "Kabut Hutan",
+    "shellStone": "Abu Batu",
+    "shellPineDark": "Tinta Pinus",
+    "shellWalnut": "Kenari Gelap",
+    "shellCustom": "Warna kustom",
+    "resizeSidebar": "Ubah lebar panel samping"
+  },
+  "vi": {
+    "p2pLobbyTitle": "Sảnh trực tuyến",
+    "shellTheme": "Tông màu dịu mắt nền & bảng điều khiển",
+    "shellWarm": "Kem ấm",
+    "shellParchment": "Giấy da dịu",
+    "shellMoss": "Sương rừng",
+    "shellStone": "Xám đá",
+    "shellPineDark": "Mực thông",
+    "shellWalnut": "Óc chó tối",
+    "shellCustom": "Màu tùy chỉnh",
+    "resizeSidebar": "Đổi chiều rộng thanh bên"
+  },
+  "th": {
+    "p2pLobbyTitle": "ล็อบบี้ออนไลน์",
+    "shellTheme": "โทนสีพื้นหลังและแผงถนอมสายตา",
+    "shellWarm": "ครีมอุ่น",
+    "shellParchment": "กระดาษไขนุ่ม",
+    "shellMoss": "หมอกป่า",
+    "shellStone": "เทาหิน",
+    "shellPineDark": "หมึกสน",
+    "shellWalnut": "วอลนัตเข้ม",
+    "shellCustom": "สีกำหนดเอง",
+    "resizeSidebar": "ปรับความกว้างแถบข้าง"
+  }
+};
+for (const [_rc, _rd] of Object.entries(_r163Extra)) { if (messages[_rc]) Object.assign(messages[_rc], _rd); }
 function detectLanguage(preferred, fallback) {
   const first = (Array.isArray(preferred) && preferred.length ? preferred[0] : fallback) || '';
   const tag = String(first).trim();

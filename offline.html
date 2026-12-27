@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-felt="pine">
+<html lang="en" dir="ltr" data-felt="pine" data-shell="warm" data-theme-tone="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -14,6 +14,7 @@
   <style>
 /* Oh Hell Classic — Muji Minimalist Dual-Pane Desktop / 4-Tab Full-Viewport Mobile */
 :root {
+  color-scheme: light;
   --bg: #f4f1e8;
   --surface: #fbf9f4;
   --surface-2: #ede8dc;
@@ -22,10 +23,53 @@
   --accent: #38574a;
   --accent-ink: #fbf9f4;
   --crimson: #b83227;
+  --danger: #b83227;
   --gold: #c99733;
   --ok: #246a45;
   --warn: #b56c18;
   --line: #d6cfc0;
+  --suit-red: #b83227;
+  --suit-black: var(--ink);
+  --suit-diamond: #1e62a8;
+  --suit-club: #1f7a4c;
+  --leader-bg: #fdf6e6;
+  --leader-line: #c99733;
+  --over-bg: #fcebe9;
+  --over-line: #e2a49c;
+  --over-ink: #8c2319;
+  --under-bg: #e8f3fb;
+  --under-line: #9dc2de;
+  --under-ink: #194d78;
+  --unseen-bg: #ffffff;
+  --unseen-line: #2c2a26;
+  --unseen-cell-line: #9e9684;
+  --mine-bg: #d9eee2;
+  --mine-line: #387556;
+  --opp-bg: #f3e0f7;
+  --opp-line: #8c3d99;
+  --opp-ink: #5a1c66;
+  --trump-row-bg: #f8ecd0;
+  --trump-flip-bg: #fdf0cc;
+  --trump-flip-line: #c99733;
+  --trump-flip-ink: #6e4800;
+  --trump-cell-bg: #fdf8e8;
+  --trump-cell-line: #d6b25e;
+  --played-bg: #eae5d9;
+  --played-line: #ddd6c7;
+  --pill-on-bg: #d8ebe0;
+  --pill-on-line: #6ab088;
+  --pill-on-ink: #1f4d35;
+  --crypto-ok-bg: #e1f2e7;
+  --crypto-ok-ink: #1a5433;
+  --warn-bg: #fcebe9;
+  --warn-ink: #8c2319;
+  --hit-bg: #edf7f1;
+  --hit-line: #6ab088;
+  --miss-bg: #fcf1ef;
+  --miss-line: #d99f99;
+  --toast-bg: #2c2a26;
+  --toast-ink: #fbf9f4;
+  --side-w: 344px;
   --radius: 12px;
   --tap-min: 44px;
   --top-gap: 10px;
@@ -36,6 +80,57 @@
   --felt-chip: rgba(20, 36, 30, 0.58);
   --felt-border: rgba(246, 243, 235, 0.16);
 }
+
+html[data-shell="parchment"] { --bg: #ded8ca; --surface: #e7e1d4; --surface-2: #cfc7b6; --line: #b0a591; --ink: #1a1814; --muted: #464036; --accent: #284a3b; --accent-ink: #f7f4ec; --danger: #a8261c; --suit-red: #a8261c; }
+html[data-shell="moss"] { --bg: #d1ddd5; --surface: #dce6df; --surface-2: #bfcfc4; --line: #96ad9e; --ink: #141f18; --muted: #364a3e; --accent: #214836; --accent-ink: #f4faf6; --danger: #a8261c; --suit-red: #a8261c; }
+html[data-shell="stone"] { --bg: #d7dcd9; --surface: #e2e6e4; --surface-2: #c5ccc8; --line: #9ca6a0; --ink: #161c19; --muted: #3f4944; --accent: #254a3c; --accent-ink: #f5f9f7; --danger: #a8261c; --suit-red: #a8261c; }
+html[data-theme-tone="dark"] {
+  color-scheme: dark;
+  --suit-red: #ff8c82;
+  --suit-black: var(--ink);
+  --suit-diamond: #79b8ff;
+  --suit-club: #74d69c;
+  --leader-bg: #3b321d;
+  --leader-line: #d4a640;
+  --over-bg: #452624;
+  --over-line: #b56058;
+  --over-ink: #ffb8b1;
+  --under-bg: #1e3345;
+  --under-line: #4d7fa6;
+  --under-ink: #b4dbf8;
+  --unseen-bg: #23302b;
+  --unseen-line: #7a9487;
+  --unseen-cell-line: #6b8276;
+  --mine-bg: #264839;
+  --mine-line: #64ad87;
+  --opp-bg: #3b2242;
+  --opp-line: #b56bc2;
+  --opp-ink: #f0c4f7;
+  --trump-row-bg: #3b3019;
+  --trump-flip-bg: #45381b;
+  --trump-flip-line: #d4a640;
+  --trump-flip-ink: #f8dea0;
+  --trump-cell-bg: #30291b;
+  --trump-cell-line: #9e7f3a;
+  --played-bg: #2b3430;
+  --played-line: #3f4d47;
+  --pill-on-bg: #244538;
+  --pill-on-line: #5da382;
+  --pill-on-ink: #dff4e8;
+  --crypto-ok-bg: #214033;
+  --crypto-ok-ink: #b9efd0;
+  --warn-bg: #452624;
+  --warn-ink: #ffb3ac;
+  --hit-bg: #1f3a2e;
+  --hit-line: #5aa17c;
+  --miss-bg: #3f2321;
+  --miss-line: #b3635b;
+  --toast-bg: #edf4f0;
+  --toast-ink: #17211d;
+  --accent-ink: #102019;
+}
+html[data-shell="pineDark"] { --bg: #17211d; --surface: #202d28; --surface-2: #2b3c35; --line: #425950; --ink: #edf4f0; --muted: #b3c5bc; --accent: #83d4ad; --danger: #ff8a80; }
+html[data-shell="walnut"] { --bg: #1e1b18; --surface: #282420; --surface-2: #37322c; --line: #524b42; --ink: #f3ede3; --muted: #c3b9a9; --accent: #85d1a9; --danger: #ff8a80; }
 
 html[data-felt="linen"] {
   --felt-bg: #dfd7c6;
@@ -77,7 +172,7 @@ html, body {
 button, select, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #update[hidden] { display: none; }
-[hidden] { display: none !important; }
+@media screen { [hidden] { display: none !important; } }
 
 .app-shell {
   display: flex;
@@ -545,7 +640,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
   white-space: nowrap;
   min-width: 0;
 }
-.act-btn.primary { background: #e9f2ec; color: #1f3b2f; border-color: #9bbca9; }
+.act-btn.primary { background: var(--pill-on-bg); color: var(--pill-on-ink); border-color: var(--pill-on-line); }
 .table-felt .act-btn.primary { background: #f4f1e8; color: #213c32; border-color: #fff; }
 .table-felt .act-btn { background: rgba(251, 249, 244, 0.92); color: #2c2a26; }
 .act-btn.subtle { opacity: 0.88; }
@@ -572,12 +667,13 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
 .mini-tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .confirm-armed {
   border-color: var(--crimson) !important;
-  background: #fcebe9 !important;
-  color: #8c2319 !important;
+  background: var(--warn-bg) !important;
+  color: var(--warn-ink) !important;
   box-shadow: 0 0 0 2px rgba(184, 50, 39, 0.28);
 }
 
 /* Right Column Sidebar */
+.pane-resizer { display: none; }
 .pane-side { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
 .side-toolbar {
   display: grid;
@@ -673,7 +769,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }
-.sb-row.is-leader { border-color: var(--gold); background: #fdf6e6; }
+.sb-row.is-leader { border-color: var(--leader-line); background: var(--leader-bg); }
 .sb-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sb-pts { font-weight: 800; color: var(--accent); }
 .sb-pts.neg { color: var(--crimson); }
@@ -691,16 +787,16 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
   background: var(--surface-2);
   border: 1px solid var(--line);
 }
-.tracker-bid-banner.over { background: #fcebe9; border-color: #e2a49c; color: #8c2319; }
-.tracker-bid-banner.under { background: #e8f3fb; border-color: #9dc2de; color: #194d78; }
+.tracker-bid-banner.over { background: var(--over-bg); border-color: var(--over-line); color: var(--over-ink); }
+.tracker-bid-banner.under { background: var(--under-bg); border-color: var(--under-line); color: var(--under-ink); }
 .tracker-legend { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 0.67rem; color: var(--muted); margin-bottom: 5px; }
 .lg-item { display: inline-flex; align-items: center; gap: 3px; }
 .lg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--line); }
-.lg-dot.unseen { background: #fff; border-color: #2c2a26; }
-.lg-dot.mine { background: #d9eee2; border-color: #2f7a53; }
-.lg-dot.opp-visible { background: #f3e0f7; border-color: #8c3d99; }
-.lg-dot.trump { background: #fdf1d4; border-color: #b58420; }
-.lg-dot.played { background: #e3ded3; border-color: #c2bba8; opacity: 0.55; }
+.lg-dot.unseen { background: var(--unseen-bg); border-color: var(--unseen-line); }
+.lg-dot.mine { background: var(--mine-bg); border-color: var(--mine-line); }
+.lg-dot.opp-visible { background: var(--opp-bg); border-color: var(--opp-line); }
+.lg-dot.trump { background: var(--trump-flip-bg); border-color: var(--trump-flip-line); }
+.lg-dot.played { background: var(--played-bg); border-color: var(--played-line); opacity: 0.55; }
 
 .deck-matrix { display: grid; grid-template-columns: 18px repeat(13, minmax(0, 1fr)); gap: 2px; margin-bottom: 8px; }
 .dm-head, .dm-suit, .dm-cell {
@@ -710,20 +806,20 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
 }
 .dm-head { color: var(--muted); font-size: 0.6rem; }
 .dm-suit { font-size: 0.85rem; }
-.dm-suit.trump-row { background: #f8ecd0; color: #1f1e1c; }
-.dm-cell { border: 1px solid var(--line); background: #fff; }
-.dm-cell.unseen { border-color: #9e9684; }
-.dm-cell.mine { background: #d9eee2; border-color: #387556; }
-.dm-cell.opp-visible { background: #f3e0f7; border-color: #8c3d99; color: #5a1c66; }
-.dm-cell.trump-flip { background: #fdf0cc; border: 1.5px solid #c99733; color: #6e4800; }
-.dm-cell.trump-cell:not(.played):not(.mine):not(.trump-flip) { background: #fdf8e8; border-color: #d6b25e; }
-.dm-cell.played { background: #eae5d9; border-color: #ddd6c7; opacity: 0.34; text-decoration: line-through; }
+.dm-suit.trump-row { background: var(--trump-row-bg); }
+.dm-cell { border: 1px solid var(--line); background: var(--unseen-bg); }
+.dm-cell.unseen { border-color: var(--unseen-cell-line); }
+.dm-cell.mine { background: var(--mine-bg); border-color: var(--mine-line); }
+.dm-cell.opp-visible { background: var(--opp-bg); border-color: var(--opp-line); color: var(--opp-ink); }
+.dm-cell.trump-flip { background: var(--trump-flip-bg); border: 1.5px solid var(--trump-flip-line); color: var(--trump-flip-ink); }
+.dm-cell.trump-cell:not(.played):not(.mine):not(.trump-flip) { background: var(--trump-cell-bg); border-color: var(--trump-cell-line); }
+.dm-cell.played { background: var(--played-bg); border-color: var(--played-line); opacity: 0.34; text-decoration: line-through; }
 
 .void-matrix { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
 .void-cell { background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 4px 6px; font-size: 0.7rem; display: flex; flex-direction: column; gap: 2px; }
 .void-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .void-suits { display: flex; gap: 3px; flex-wrap: wrap; min-height: 15px; }
-.void-tag { font-weight: 800; padding: 0 3px; border-radius: 3px; background: #ede4d6; font-size: 0.65rem; }
+.void-tag { font-weight: 800; padding: 0 3px; border-radius: 3px; background: var(--surface-2); font-size: 0.65rem; }
 .void-none { color: var(--muted); font-size: 0.64rem; }
 
 .tracker-subhead { margin-top: 2px; }
@@ -764,7 +860,7 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
   justify-content: center;
 }
 .status-pill:hover:not(:disabled) { border-color: var(--accent); background: var(--bg); }
-.status-pill.on { background: #d8ebe0; border-color: #6ab088; color: #1f4d35; }
+.status-pill.on { background: var(--pill-on-bg); border-color: var(--pill-on-line); color: var(--pill-on-ink); }
 .status-pill:disabled { opacity: 0.6; cursor: not-allowed; }
 .eval-body { font-size: 0.8rem; display: flex; flex-direction: column; gap: 6px; }
 .eval-empty { margin: 0; color: var(--muted); }
@@ -780,9 +876,9 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
 .eval-cards-txt { font-weight: 700; font-size: 0.82rem; }
 .eval-meta { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .eval-badge-mode { padding: 4px 8px; border-radius: 7px; font-size: 0.74rem; font-weight: 700; }
-.eval-badge-mode.win { background: #e8f3fb; color: #194d78; }
-.eval-badge-mode.avoid { background: #e1f2e7; color: #1a5433; }
-.eval-badge-mode.busted { background: #fcebe9; color: #8c2319; }
+.eval-badge-mode.win { background: var(--under-bg); color: var(--under-ink); }
+.eval-badge-mode.avoid { background: var(--crypto-ok-bg); color: var(--crypto-ok-ink); }
+.eval-badge-mode.busted { background: var(--warn-bg); color: var(--warn-ink); }
 
 /* Round Result Overlay */
 .round-result { position: absolute; inset: 0; background: rgba(18, 22, 20, 0.74); display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 20; }
@@ -791,11 +887,11 @@ html[data-felt="linen"] .blind-hand-wrap { color: #5a2b52; }
 html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
 .result-title { margin: 0; padding-inline-end: 36px; font-size: 1.15rem; }
 .result-sub { margin: 0; font-size: 0.85rem; color: var(--muted); }
-.result-crypto { padding: 5px 9px; border-radius: 8px; background: #e1f2e7; color: #1a5433; font-size: 0.78rem; font-weight: 700; }
+.result-crypto { padding: 5px 9px; border-radius: 8px; background: var(--crypto-ok-bg); color: var(--crypto-ok-ink); font-size: 0.78rem; font-weight: 700; }
 .result-scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .rs-row { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
-.rs-row.hit { border-color: #6ab088; background: #edf7f1; }
-.rs-row.miss { border-color: #d99f99; background: #fcf1ef; }
+.rs-row.hit { border-color: var(--hit-line); background: var(--hit-bg); }
+.rs-row.miss { border-color: var(--miss-line); background: var(--miss-bg); }
 .showdown-hands { display: flex; flex-direction: column; gap: 4px; }
 .sd-row { display: flex; align-items: center; gap: 5px; font-size: 0.74rem; padding: 4px 6px; border-radius: 8px; background: var(--bg); flex-wrap: wrap; }
 .result-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
@@ -824,9 +920,10 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
 .seat-cfg-row { display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-size: 0.78rem; }
 .seat-cfg-row select { height: 30px; font-size: 0.76rem; }
 .p2p-box { margin-top: 8px; padding: 9px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.p2p-lobby-title { margin: 0; font-size: 0.86rem; font-weight: 700; color: var(--accent); }
 .p2p-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .text-input { height: 40px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 0 10px; min-width: 0; }
-.room-input { width: 88px; text-transform: uppercase; font-weight: 800; letter-spacing: 0.12em; text-align: center; }
+.room-input { width: 88px; flex-shrink: 0; max-width: 100%; text-transform: uppercase; font-weight: 800; letter-spacing: 0.12em; text-align: center; }
 .p2p-room-info { padding: 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); font-size: 0.82rem; }
 .p2p-leave-row { display: flex; gap: 6px; }
 .hint-note { margin: 0; font-size: 0.78rem; color: var(--muted); }
@@ -849,6 +946,17 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
 /* Help Sections */
 .help-body p { margin: 0 0 8px; font-size: 0.86rem; line-height: 1.55; }
 .help-pref { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.shell-theme-group { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.shell-theme-label { font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+.shell-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.shell-swatch { position: relative; width: 44px; height: 44px; padding: 5px; border: none; border-radius: 999px; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.shell-swatch::before { content: ""; width: 30px; height: 30px; border-radius: 999px; background: var(--sw); border: 2px solid var(--line); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1); }
+.shell-swatch.active::before, .shell-swatch[aria-checked="true"]::before { border-color: var(--sw-ring, var(--accent)); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--sw-ring, var(--accent)); }
+.shell-swatch-custom { position: relative; width: 44px; height: 44px; padding: 5px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.shell-swatch-custom input[type="color"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.shell-custom-dot { width: 30px; height: 30px; border-radius: 999px; border: 2px solid var(--line); background: conic-gradient(#e67e73, #e6be6c, #74c493, #6ca8d9, #a68ad4, #e67e73); }
+.shell-swatch-custom.active .shell-custom-dot { border-color: var(--accent); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+.shell-swatch-custom:focus-within .shell-custom-dot { outline: 2px solid var(--accent); outline-offset: 2px; }
 .install-block { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
 .install-block h3 { margin: 6px 0 2px; font-size: 0.86rem; }
 .install-block #offline, .install-block #update {
@@ -870,26 +978,43 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
 .curtain-desc { margin: 0; font-size: 0.95rem; color: #d3dfd7; }
 
 .app-toast {
-  position: fixed; inset: auto auto 64px 50%; transform: translateX(-50%);
+  display: none;
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
   margin: 0; padding: 8px 14px; border: none; border-radius: 999px;
-  background: #2c2a26; color: #fbf9f4; font-size: 0.84rem; font-weight: 600;
+  background: var(--toast-bg); color: var(--toast-ink); font-size: 0.84rem; font-weight: 600;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28); pointer-events: none;
-  max-width: calc(100vw - 24px); text-align: center;
+  max-width: calc(100vw - 24px); text-align: center; z-index: 80;
 }
+.app-toast:popover-open,
+.app-toast.show { display: block; }
 
 /* Desktop >= 960px: Left 100% full-height felt table, topbar tucked cleanly at top of right sidebar */
 @media (min-width: 960px) {
   .app-shell {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-columns: minmax(0, 1fr) 8px var(--side-w, 344px);
     grid-template-rows: auto minmax(0, 1fr);
-    column-gap: 8px;
+    column-gap: 0;
     padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
   }
   .workspace { display: contents; }
   .pane-table { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
+  .pane-resizer {
+    grid-column: 2; grid-row: 1 / 3;
+    display: flex; align-items: center; justify-content: center;
+    cursor: col-resize; touch-action: none; user-select: none; position: relative;
+  }
+  .pane-resizer::after {
+    content: ""; width: 3px; height: 48px; border-radius: 999px;
+    background: var(--line); opacity: 0.45; transition: opacity 0.12s, background 0.12s, height 0.12s;
+  }
+  .pane-resizer:hover::after, .pane-resizer:focus-visible::after, body.resizing-sidebar .pane-resizer::after {
+    opacity: 1; background: var(--accent); height: 72px;
+  }
   .topbar {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 1;
     flex-direction: column;
     align-items: stretch;
@@ -907,9 +1032,11 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
   }
   .level-select { flex: 1 1 auto; }
   .pane-side {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 2;
     padding-top: 8px;
+    container-type: inline-size;
+    container-name: side;
   }
   .table-felt { padding: 12px 14px 14px; gap: 8px; }
   .center-arena { min-height: 196px; gap: 10px; padding: 10px 12px; }
@@ -929,6 +1056,21 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
   .player-hand .card-btn:first-child { margin-left: 0; }
   .side-toolbar { grid-template-columns: minmax(0, 1.9fr) minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 0.95fr); gap: 4px; }
   .tool-btn { font-size: 0.76rem; padding: 0 4px; }
+}
+
+@container side (min-width: 400px) {
+  .tool-btn { min-height: 44px; font-size: 0.86rem; padding: 0 8px; }
+  .side-tab-btn { min-height: 38px; font-size: 0.88rem; }
+  .card-head h2 { font-size: 0.96rem; }
+  .sb-row { font-size: 0.86rem; padding: 6px 10px; }
+  .dm-head, .dm-suit, .dm-cell { min-height: 28px; font-size: 0.74rem; }
+  .move-log { font-size: 0.84rem; }
+  .eval-body { font-size: 0.88rem; }
+}
+@container side (min-width: 500px) {
+  .tool-btn { min-height: 46px; font-size: 0.92rem; }
+  .sb-row { font-size: 0.92rem; }
+  .dm-head, .dm-suit, .dm-cell { min-height: 34px; font-size: 0.82rem; }
 }
 
 /* Mobile <= 959px: Full-Viewport Table + 4 Lightweight Bottom Tabs (0px horizontal overflow) */
@@ -994,7 +1136,7 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
   .rules-grid, .seat-config-box, .puzzle-list, .result-scores { grid-template-columns: minmax(0, 1fr); }
   .side-toolbar { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr); }
   .tool-btn { font-size: 0.72rem; padding: 0 4px; }
-  .app-toast { inset: auto auto 56px 50%; }
+  .app-toast { inset: max(12px, env(safe-area-inset-top, 0px)) auto auto 50%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1009,7 +1151,7 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Oh Hell Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v003 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v004 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -1119,6 +1261,9 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
         </div>
       </section>
 
+      <!-- Desktop Sidebar Resizer -->
+      <div id="paneResizer" class="pane-resizer" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" aria-valuemin="300" aria-valuemax="640" aria-valuenow="344" tabindex="0"></div>
+
       <!-- Right Column: Toolbar, Scoreboard, Side Tabs (Tracker / Record / Eval) -->
       <aside id="paneSide" class="pane-side" data-side-tab="tracker">
         <div class="side-toolbar">
@@ -1223,6 +1368,88 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
     </div>
   </div>
 
+  <!-- Help Dialog (?) -->
+  <dialog id="helpDialog" class="modal-dialog wide" aria-labelledby="guide">
+    <div class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
+    </div>
+    <div class="dialog-scroll help-body">
+      <section class="help-pref">
+        <h3 data-text="appearance">Appearance</h3>
+        <div class="rules-grid">
+          <label class="field-check"><span data-text="language">Language</span>
+            <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+          </label>
+          <label class="field-check"><span data-text="feltTheme">Table felt</span>
+            <select id="helpFeltSelect" class="ctrl-select">
+              <option value="pine" data-text="feltPine">Pine Green</option>
+              <option value="linen" data-text="feltLinen">Warm Linen</option>
+              <option value="navy" data-text="feltNavy">Deep Navy</option>
+              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
+            </select>
+          </label>
+          <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
+        </div>
+        <div class="shell-theme-group">
+          <span class="shell-theme-label" data-text="shellTheme">Background &amp; panel eye-care tint</span>
+          <div class="shell-swatches" id="helpShellSwatches" role="radiogroup" aria-label="Background & panel eye-care tint">
+            <button type="button" class="shell-swatch active" data-swatch="warm" role="radio" aria-checked="true" aria-label="Warm Cream" title="Warm Cream" style="--sw:#f4f1e8;--sw-ring:#38574a"></button>
+            <button type="button" class="shell-swatch" data-swatch="parchment" role="radio" aria-checked="false" aria-label="Soft Parchment" title="Soft Parchment" style="--sw:#ded8ca;--sw-ring:#284a3b"></button>
+            <button type="button" class="shell-swatch" data-swatch="moss" role="radio" aria-checked="false" aria-label="Forest Mist" title="Forest Mist" style="--sw:#d1ddd5;--sw-ring:#214836"></button>
+            <button type="button" class="shell-swatch" data-swatch="stone" role="radio" aria-checked="false" aria-label="Stone Gray" title="Stone Gray" style="--sw:#d7dcd9;--sw-ring:#254a3c"></button>
+            <button type="button" class="shell-swatch" data-swatch="pineDark" role="radio" aria-checked="false" aria-label="Pine Ink" title="Pine Ink" style="--sw:#17211d;--sw-ring:#83d4ad"></button>
+            <button type="button" class="shell-swatch" data-swatch="walnut" role="radio" aria-checked="false" aria-label="Walnut Dark" title="Walnut Dark" style="--sw:#1e1b18;--sw-ring:#85d1a9"></button>
+            <label class="shell-swatch-custom" for="helpShellColor" title="Custom color">
+              <input id="helpShellColor" type="color" value="#e6dfd3" aria-label="Custom background color">
+              <span class="shell-custom-dot" aria-hidden="true"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <div class="help-sections">
+        <p data-text="helpPlay"></p>
+        <p data-text="helpHook"></p>
+        <p data-text="helpScoring"></p>
+        <p data-text="helpBlind"></p>
+        <p data-text="helpUndo"></p>
+        <p data-text="helpEval"></p>
+        <p data-text="helpCrypto"></p>
+        <p data-text="helpLeisure"></p>
+      </div>
+
+    <p data-text="fixedVersion"></p>
+
+      <footer class="help-footer">
+        <p data-text="author"></p>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=oh-hell&amp;v=v004&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / wish ↗</a>
+        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
+      </footer>
+    </div>
+  </dialog>
+
   <!-- Undo Request Modal -->
   <dialog id="undoReqDialog" class="modal-dialog" aria-labelledby="undoReqTitle">
     <h2 id="undoReqTitle" data-text="undoRequestTitle">Undo request</h2>
@@ -1266,6 +1493,7 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
           </select>
         </div>
         <div id="p2pLobbyBox" class="p2p-box" hidden>
+          <h4 class="p2p-lobby-title" data-text="p2pLobbyTitle">Online Lobby</h4>
           <p class="hint-note" data-text="p2pCryptoNote">Host-isolated deal with 257-bit SRA verification: private hands + public trump flip + post-round proof check. AI seats run transparently on the host device.</p>
           <div class="p2p-row">
             <button id="createRoomBtn" type="button" class="act-btn primary" data-text="createRoom">Create Room</button>
@@ -1395,73 +1623,6 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
     </div>
   </dialog>
 
-  <!-- Help Dialog (?) -->
-  <dialog id="helpDialog" class="modal-dialog wide" aria-labelledby="guide">
-    <div class="dialog-head">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
-    </div>
-    <div class="dialog-scroll help-body">
-      <section class="help-pref">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="language">Language</span>
-            <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
-          </label>
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="helpFeltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
-      </section>
-
-      <div class="help-sections">
-        <p data-text="helpPlay"></p>
-        <p data-text="helpHook"></p>
-        <p data-text="helpScoring"></p>
-        <p data-text="helpBlind"></p>
-        <p data-text="helpUndo"></p>
-        <p data-text="helpEval"></p>
-        <p data-text="helpCrypto"></p>
-        <p data-text="helpLeisure"></p>
-      </div>
-
-    <p data-text="fixedVersion"></p>
-
-      <footer class="help-footer">
-        <p data-text="author"></p>
-        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
-
-Copyright (c) 2026 TaiOne
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre></details>
-        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=oh-hell&amp;v=v003&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / wish ↗</a>
-        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
-      </footer>
-    </div>
-  </dialog>
-
   <!-- Fatal Error Escape Hatch -->
   <div id="fatalOverlay" class="fatal-overlay" hidden role="alert">
     <div class="curtain-box">
@@ -1477,7 +1638,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -2332,6 +2493,226 @@ for (const [code, over] of Object.entries(_overrides)) {
   messages[code] = Object.assign({}, _baseEn, over);
 }
 
+
+const _r163Extra = {
+  "en": {
+    "p2pLobbyTitle": "Online Lobby",
+    "shellTheme": "Background & panel eye-care tint",
+    "shellWarm": "Warm Cream",
+    "shellParchment": "Soft Parchment",
+    "shellMoss": "Forest Mist",
+    "shellStone": "Stone Gray",
+    "shellPineDark": "Pine Ink",
+    "shellWalnut": "Walnut Dark",
+    "shellCustom": "Custom color",
+    "resizeSidebar": "Resize sidebar"
+  },
+  "zh-TW": {
+    "p2pLobbyTitle": "連線大廳",
+    "shellTheme": "背景與功能區護眼配色",
+    "shellWarm": "暖米白",
+    "shellParchment": "柔暖羊皮紙",
+    "shellMoss": "森霧淺綠",
+    "shellStone": "霧石淺灰",
+    "shellPineDark": "松林深墨",
+    "shellWalnut": "胡桃暗木",
+    "shellCustom": "自訂色票",
+    "resizeSidebar": "調整右側欄寬度"
+  },
+  "zh-CN": {
+    "p2pLobbyTitle": "联机大厅",
+    "shellTheme": "背景与功能区护眼配色",
+    "shellWarm": "暖米白",
+    "shellParchment": "柔暖羊皮纸",
+    "shellMoss": "森雾浅绿",
+    "shellStone": "雾石浅灰",
+    "shellPineDark": "松林深墨",
+    "shellWalnut": "胡桃暗木",
+    "shellCustom": "自定义色板",
+    "resizeSidebar": "调整右侧栏宽度"
+  },
+  "ja": {
+    "p2pLobbyTitle": "オンラインロビー",
+    "shellTheme": "背景・パネルの目に優しい配色",
+    "shellWarm": "ウォームクリーム",
+    "shellParchment": "ソフトパーチメント",
+    "shellMoss": "フォレストミスト",
+    "shellStone": "ストーングレー",
+    "shellPineDark": "パインインク",
+    "shellWalnut": "ウォールナット暗木",
+    "shellCustom": "カスタム色",
+    "resizeSidebar": "サイドバー幅を調整"
+  },
+  "ko": {
+    "p2pLobbyTitle": "온라인 로비",
+    "shellTheme": "배경 및 패널 눈 보호 색상",
+    "shellWarm": "웜 크림",
+    "shellParchment": "소프트 양피지",
+    "shellMoss": "포레스트 미스트",
+    "shellStone": "스톤 그레이",
+    "shellPineDark": "파인 잉크",
+    "shellWalnut": "월넛 다크",
+    "shellCustom": "사용자 지정 색상",
+    "resizeSidebar": "사이드바 너비 조절"
+  },
+  "es": {
+    "p2pLobbyTitle": "Sala en línea",
+    "shellTheme": "Tono suave para fondo y paneles",
+    "shellWarm": "Crema cálido",
+    "shellParchment": "Pergamino suave",
+    "shellMoss": "Niebla bosque",
+    "shellStone": "Gris piedra",
+    "shellPineDark": "Tinta pino",
+    "shellWalnut": "Nogal oscuro",
+    "shellCustom": "Color personalizado",
+    "resizeSidebar": "Ajustar ancho del panel"
+  },
+  "pt": {
+    "p2pLobbyTitle": "Lobby Online",
+    "shellTheme": "Tom confortável de fundo e painéis",
+    "shellWarm": "Creme quente",
+    "shellParchment": "Pergaminho suave",
+    "shellMoss": "Névoa floresta",
+    "shellStone": "Cinza pedra",
+    "shellPineDark": "Tinta pinho",
+    "shellWalnut": "Nogueira escura",
+    "shellCustom": "Cor personalizada",
+    "resizeSidebar": "Ajustar largura da barra lateral"
+  },
+  "fr": {
+    "p2pLobbyTitle": "Salon en ligne",
+    "shellTheme": "Teinte reposante (fond et panneaux)",
+    "shellWarm": "Crème chaude",
+    "shellParchment": "Parchemin doux",
+    "shellMoss": "Brume forêt",
+    "shellStone": "Gris pierre",
+    "shellPineDark": "Encre pin",
+    "shellWalnut": "Noyer sombre",
+    "shellCustom": "Couleur personnalisée",
+    "resizeSidebar": "Redimensionner la barre latérale"
+  },
+  "de": {
+    "p2pLobbyTitle": "Online-Lobby",
+    "shellTheme": "Augenschonender Hintergrundton",
+    "shellWarm": "Warmes Creme",
+    "shellParchment": "Sanftes Pergament",
+    "shellMoss": "Waldnebel",
+    "shellStone": "Steingrau",
+    "shellPineDark": "Kieferntinte",
+    "shellWalnut": "Walnuss Dunkel",
+    "shellCustom": "Eigene Farbe",
+    "resizeSidebar": "Seitenleiste skalieren"
+  },
+  "it": {
+    "p2pLobbyTitle": "Lobby online",
+    "shellTheme": "Tinta riposante sfondo e pannelli",
+    "shellWarm": "Crema caldo",
+    "shellParchment": "Pergamena morbida",
+    "shellMoss": "Nebbia bosco",
+    "shellStone": "Grigio pietra",
+    "shellPineDark": "Inchiostro pino",
+    "shellWalnut": "Noce scuro",
+    "shellCustom": "Colore personalizzato",
+    "resizeSidebar": "Ridimensiona barra laterale"
+  },
+  "ru": {
+    "p2pLobbyTitle": "Онлайн-лобби",
+    "shellTheme": "Комфортный оттенок фона и панелей",
+    "shellWarm": "Тёплый крем",
+    "shellParchment": "Мягкий пергамент",
+    "shellMoss": "Лесной туман",
+    "shellStone": "Каменный серый",
+    "shellPineDark": "Хвойная тьма",
+    "shellWalnut": "Тёмный орех",
+    "shellCustom": "Свой цвет",
+    "resizeSidebar": "Изменить ширину боковой панели"
+  },
+  "tr": {
+    "p2pLobbyTitle": "Çevrimiçi Lobi",
+    "shellTheme": "Göz yormayan arka plan ve panel tonu",
+    "shellWarm": "Sıcak Krem",
+    "shellParchment": "Yumuşak Parşömen",
+    "shellMoss": "Orman Sisi",
+    "shellStone": "Taş Grisi",
+    "shellPineDark": "Çam Mürekkebi",
+    "shellWalnut": "Koyu Ceviz",
+    "shellCustom": "Özel renk",
+    "resizeSidebar": "Kenar çubuğunu yeniden boyutlandır"
+  },
+  "ar": {
+    "p2pLobbyTitle": "غرفة اللعب عبر الإنترنت",
+    "shellTheme": "لون مريح للعين للخلفية واللوحات",
+    "shellWarm": "كريمي دافئ",
+    "shellParchment": "رقّ ناعم",
+    "shellMoss": "ضباب الغابة",
+    "shellStone": "رمادي حجري",
+    "shellPineDark": "حبر الصنوبر",
+    "shellWalnut": "جوز داكن",
+    "shellCustom": "لون مخصص",
+    "resizeSidebar": "تغيير عرض الشريط الجانبي"
+  },
+  "hi": {
+    "p2pLobbyTitle": "ऑनलाइन लॉबी",
+    "shellTheme": "आँखों के लिए आरामदेह पृष्ठभूमि रंग",
+    "shellWarm": "वॉर्म क्रीम",
+    "shellParchment": "सॉफ़्ट पार्चमेंट",
+    "shellMoss": "फ़ॉरेस्ट मिस्ट",
+    "shellStone": "स्टोन ग्रे",
+    "shellPineDark": "पाइन इंक",
+    "shellWalnut": "डार्क वॉलनट",
+    "shellCustom": "कस्टम रंग",
+    "resizeSidebar": "साइडबार की चौड़ाई बदलें"
+  },
+  "bn": {
+    "p2pLobbyTitle": "অনলাইন লবি",
+    "shellTheme": "চোখ-আরামদায়ক পটভূমি ও প্যানেল রং",
+    "shellWarm": "ওয়ার্ম ক্রিম",
+    "shellParchment": "সফট পার্চমেন্ট",
+    "shellMoss": "ফরেস্ট মিস্ট",
+    "shellStone": "স্টোন গ্রে",
+    "shellPineDark": "পাইন ইঙ্ক",
+    "shellWalnut": "ডার্ক ওয়ালনাট",
+    "shellCustom": "কাস্টম রং",
+    "resizeSidebar": "সাইডবারের প্রস্থ পরিবর্তন করুন"
+  },
+  "id": {
+    "p2pLobbyTitle": "Lobi Online",
+    "shellTheme": "Warna latar & panel ramah mata",
+    "shellWarm": "Krem Hangat",
+    "shellParchment": "Perkamen Lembut",
+    "shellMoss": "Kabut Hutan",
+    "shellStone": "Abu Batu",
+    "shellPineDark": "Tinta Pinus",
+    "shellWalnut": "Kenari Gelap",
+    "shellCustom": "Warna kustom",
+    "resizeSidebar": "Ubah lebar panel samping"
+  },
+  "vi": {
+    "p2pLobbyTitle": "Sảnh trực tuyến",
+    "shellTheme": "Tông màu dịu mắt nền & bảng điều khiển",
+    "shellWarm": "Kem ấm",
+    "shellParchment": "Giấy da dịu",
+    "shellMoss": "Sương rừng",
+    "shellStone": "Xám đá",
+    "shellPineDark": "Mực thông",
+    "shellWalnut": "Óc chó tối",
+    "shellCustom": "Màu tùy chỉnh",
+    "resizeSidebar": "Đổi chiều rộng thanh bên"
+  },
+  "th": {
+    "p2pLobbyTitle": "ล็อบบี้ออนไลน์",
+    "shellTheme": "โทนสีพื้นหลังและแผงถนอมสายตา",
+    "shellWarm": "ครีมอุ่น",
+    "shellParchment": "กระดาษไขนุ่ม",
+    "shellMoss": "หมอกป่า",
+    "shellStone": "เทาหิน",
+    "shellPineDark": "หมึกสน",
+    "shellWalnut": "วอลนัตเข้ม",
+    "shellCustom": "สีกำหนดเอง",
+    "resizeSidebar": "ปรับความกว้างแถบข้าง"
+  }
+};
+for (const [_rc, _rd] of Object.entries(_r163Extra)) { if (messages[_rc]) Object.assign(messages[_rc], _rd); }
 function detectLanguage(preferred, fallback) {
   const first = (Array.isArray(preferred) && preferred.length ? preferred[0] : fallback) || '';
   const tag = String(first).trim();
@@ -5535,6 +5916,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     globalAiLevel: Math.max(1, Math.min(6, Number(saved.globalAiLevel) || 4)),
     assistPolicy: ['off', 'all', 'seat0'].includes(saved.assistPolicy) ? saved.assistPolicy : 'all',
     felt: ['pine', 'linen', 'navy', 'dark'].includes(saved.felt) ? saved.felt : 'pine',
+    shellTheme: typeof saved.shellTheme === 'string' ? saved.shellTheme : 'warm',
+    shellCustomColor: typeof saved.shellCustomColor === 'string' ? saved.shellCustomColor : '#e6dfd3',
+    sideWidth: Number.isFinite(Number(saved.sideWidth)) ? Number(saved.sideWidth) : null,
     fourColor: Boolean(saved.fourColor),
     sortMode: saved.sortMode === 'rank' ? 'rank' : 'suit',
     evalOn: Boolean(saved.evalOn),
@@ -5605,6 +5989,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
   };
   const suitSym = s => (s >= 0 && s < 4 ? PC.SUIT_SYMBOLS[s] : 'NT');
   const suitColor = s => (s >= 0 && s < 4 ? PC.suitColor(s, app.fourColor) : '#22201d');
+  const trackerSuitColor = s => {
+    if (s < 0 || s >= 4) return 'var(--ink)';
+    if (s === 0) return app.fourColor ? 'var(--suit-club)' : 'var(--suit-black)';
+    if (s === 1) return app.fourColor ? 'var(--suit-diamond)' : 'var(--suit-red)';
+    if (s === 2) return 'var(--suit-red)';
+    return 'var(--suit-black)';
+  };
 
   function seatCompassKey(s, total) {
     if (total === 4) return ['seatS', 'seatW', 'seatN', 'seatE'][s];
@@ -5633,6 +6024,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       globalAiLevel: app.globalAiLevel,
       assistPolicy: app.assistPolicy,
       felt: app.felt,
+      shellTheme: app.shellTheme,
+      shellCustomColor: app.shellCustomColor,
+      sideWidth: app.sideWidth,
       fourColor: app.fourColor,
       sortMode: app.sortMode,
       evalOn: app.evalOn,
@@ -5645,17 +6039,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     if (!el) return;
     el.textContent = text;
     if (typeof el.showPopover === 'function') {
-      try { if (!el.matches(':popover-open')) el.showPopover(); } catch { /* fallback */ }
+      try { if (!el.matches(':popover-open')) el.showPopover(); } catch { el.classList.add('show'); }
     } else {
-      el.hidden = false;
+      el.classList.add('show');
     }
     clearTimeout(app.toastTimer);
     app.toastTimer = setTimeout(() => {
       if (typeof el.hidePopover === 'function') {
         try { if (el.matches(':popover-open')) el.hidePopover(); } catch { /* ignore */ }
-      } else {
-        el.hidden = true;
       }
+      el.classList.remove('show');
     }, 1850);
   }
 
@@ -5795,6 +6188,21 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       rc.setAttribute('aria-label', tr('close'));
       rc.setAttribute('title', tr('close'));
     }
+    const swGroup = $('helpShellSwatches');
+    if (swGroup) {
+      swGroup.setAttribute('aria-label', tr('shellTheme'));
+      const swKeys = { warm: 'shellWarm', parchment: 'shellParchment', moss: 'shellMoss', stone: 'shellStone', pineDark: 'shellPineDark', walnut: 'shellWalnut' };
+      swGroup.querySelectorAll('.shell-swatch').forEach(btn => {
+        const k = swKeys[btn.dataset.swatch];
+        if (k) { btn.setAttribute('aria-label', tr(k)); btn.title = tr(k); }
+      });
+    }
+    const customInp = $('helpShellColor');
+    if (customInp) customInp.setAttribute('aria-label', tr('shellCustom'));
+    const customWrap = customInp && customInp.closest('.shell-swatch-custom');
+    if (customWrap) customWrap.title = tr('shellCustom');
+    const resizer = $('paneResizer');
+    if (resizer) resizer.setAttribute('aria-label', tr('resizeSidebar'));
     syncFeedbackLink();
     renderAll();
   }
@@ -5840,12 +6248,131 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     if (autoEl) autoEl.textContent = tr('auto');
   }
 
+  const SHELL_PRESETS = {
+    warm: { tone: 'light', bg: '#f4f1e8' },
+    parchment: { tone: 'light', bg: '#ded8ca' },
+    moss: { tone: 'light', bg: '#d1ddd5' },
+    stone: { tone: 'light', bg: '#d7dcd9' },
+    pineDark: { tone: 'dark', bg: '#17211d' },
+    walnut: { tone: 'dark', bg: '#1e1b18' }
+  };
+  const SHELL_CUSTOM_VARS = ['--bg', '--surface', '--surface-2', '--line', '--ink', '--muted', '--accent', '--accent-ink', '--danger'];
+  function parseHexColor(hex) { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim()); if (!m) return null; const v = parseInt(m[1], 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; }
+  function rgbToHex(rgb) { return '#' + rgb.map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join(''); }
+  function mixRgb(a, b, ratio) { return [a[0] + (b[0] - a[0]) * ratio, a[1] + (b[1] - a[1]) * ratio, a[2] + (b[2] - a[2]) * ratio]; }
+  function relLum(rgb) { const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); }; return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]); }
+  function contrastRatio(a, b) { const l1 = relLum(a), l2 = relLum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }
+  function applyShellTheme() {
+    const root = document.documentElement;
+    const theme = app.shellTheme || 'warm';
+    const customHex = parseHexColor(app.shellCustomColor) ? app.shellCustomColor : '#e6dfd3';
+    for (const v of SHELL_CUSTOM_VARS) root.style.removeProperty(v);
+    let metaBg = '#f4f1e8';
+    if (theme === 'custom') {
+      const bg = parseHexColor(customHex);
+      const isDark = relLum(bg) < 0.25;
+      const white = [255, 255, 255], black = [0, 0, 0];
+      const surface = isDark ? mixRgb(bg, white, 0.065) : mixRgb(bg, white, relLum(bg) > 0.78 ? 0.55 : 0.28);
+      const surface2 = isDark ? mixRgb(bg, white, 0.13) : mixRgb(bg, black, 0.075);
+      const line = isDark ? mixRgb(bg, white, 0.26) : mixRgb(bg, black, 0.18);
+      let ink = isDark ? [237, 244, 240] : [22, 24, 21];
+      if (contrastRatio(ink, bg) < 7 || contrastRatio(ink, surface) < 7) ink = contrastRatio(white, bg) >= contrastRatio(black, bg) ? white : black;
+      const tone = relLum(ink) > 0.5 ? 'dark' : 'light';
+      let muted = mixRgb(ink, surface, 0.28);
+      if (contrastRatio(muted, surface) < 4.8) muted = mixRgb(ink, surface, 0.16);
+      root.dataset.shell = 'custom';
+      root.dataset.themeTone = tone;
+      root.style.setProperty('--bg', rgbToHex(bg));
+      root.style.setProperty('--surface', rgbToHex(surface));
+      root.style.setProperty('--surface-2', rgbToHex(surface2));
+      root.style.setProperty('--line', rgbToHex(line));
+      root.style.setProperty('--ink', rgbToHex(ink));
+      root.style.setProperty('--muted', rgbToHex(muted));
+      root.style.setProperty('--accent', tone === 'dark' ? '#83d4ad' : '#254a3c');
+      root.style.setProperty('--accent-ink', tone === 'dark' ? '#102019' : '#f7f9f8');
+      root.style.setProperty('--danger', tone === 'dark' ? '#ff8a80' : '#a8261c');
+      metaBg = rgbToHex(bg);
+    } else {
+      const preset = SHELL_PRESETS[theme] || SHELL_PRESETS.warm;
+      root.dataset.shell = SHELL_PRESETS[theme] ? theme : 'warm';
+      root.dataset.themeTone = preset.tone;
+      metaBg = preset.bg;
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', metaBg);
+    const activeKey = theme === 'custom' ? 'custom' : (SHELL_PRESETS[theme] ? theme : 'warm');
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      const on = btn.dataset.swatch === activeKey;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-checked', String(on));
+    });
+    const customInp = $('helpShellColor');
+    if (customInp) customInp.value = customHex;
+    const customWrap = customInp && customInp.closest('.shell-swatch-custom');
+    if (customWrap) customWrap.classList.toggle('active', activeKey === 'custom');
+  }
+
+  function initSidebarResizer() {
+    const resizer = $('paneResizer');
+    const shell = document.querySelector('.app-shell');
+    if (!resizer || !shell) return;
+    const DEFAULT_W = 344;
+    const clampW = w => {
+      const maxW = Math.max(300, Math.min(640, Math.floor(window.innerWidth * 0.5)));
+      return { val: Math.max(300, Math.min(maxW, Math.round(w))), maxW };
+    };
+    const applyW = (w, doPersist) => {
+      const { val, maxW } = clampW(w);
+      shell.style.setProperty('--side-w', val + 'px');
+      resizer.setAttribute('aria-valuemax', String(maxW));
+      resizer.setAttribute('aria-valuenow', String(val));
+      if (doPersist) { app.sideWidth = val; persist(); }
+    };
+    applyW(app.sideWidth != null && Number.isFinite(Number(app.sideWidth)) ? Number(app.sideWidth) : DEFAULT_W, false);
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 960) applyW(app.sideWidth != null && Number.isFinite(Number(app.sideWidth)) ? Number(app.sideWidth) : DEFAULT_W, false);
+    });
+    let dragging = false;
+    resizer.addEventListener('pointerdown', e => {
+      if (window.innerWidth < 960) return;
+      dragging = true;
+      document.body.classList.add('resizing-sidebar');
+      try { resizer.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      e.preventDefault();
+    });
+    resizer.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const rect = shell.getBoundingClientRect();
+      const raw = document.documentElement.dir === 'rtl' ? (e.clientX - rect.left - 8) : (rect.right - e.clientX - 8);
+      applyW(raw, false);
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.classList.remove('resizing-sidebar');
+      applyW(Number(resizer.getAttribute('aria-valuenow')) || DEFAULT_W, true);
+    };
+    resizer.addEventListener('pointerup', endDrag);
+    resizer.addEventListener('pointercancel', endDrag);
+    resizer.addEventListener('dblclick', () => applyW(DEFAULT_W, true));
+    resizer.addEventListener('keydown', e => {
+      const cur = Number(resizer.getAttribute('aria-valuenow')) || DEFAULT_W;
+      const step = e.shiftKey ? 32 : 16;
+      const rtl = document.documentElement.dir === 'rtl';
+      if (e.key === 'ArrowLeft') { e.preventDefault(); applyW(cur + (rtl ? -step : step), true); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); applyW(cur + (rtl ? step : -step), true); }
+      else if (e.key === 'Home') { e.preventDefault(); applyW(300, true); }
+      else if (e.key === 'End') { e.preventDefault(); applyW(clampW(9999).maxW, true); }
+    });
+  }
+
   function applyAppearance() {
     document.documentElement.dataset.felt = app.felt;
     if ($('feltSelect')) $('feltSelect').value = app.felt;
     if ($('helpFeltSelect')) $('helpFeltSelect').value = app.felt;
     if ($('fourColorToggle')) $('fourColorToggle').checked = app.fourColor;
     if ($('helpFourColor')) $('helpFourColor').checked = app.fourColor;
+    applyShellTheme();
   }
 
   // ---- Turn & Flow Management ----
@@ -7065,7 +7592,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       const isTrump = s === g.trumpSuit;
       const sh = document.createElement('div');
       sh.className = 'dm-suit' + (isTrump ? ' trump-row' : '');
-      sh.style.color = suitColor(s);
+      sh.style.color = trackerSuitColor(s);
       sh.textContent = PC.SUIT_SYMBOLS[s];
       dm.appendChild(sh);
 
@@ -7102,7 +7629,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
           any = true;
           const tg = document.createElement('span');
           tg.className = 'void-tag';
-          tg.style.color = suitColor(st);
+          tg.style.color = trackerSuitColor(st);
           tg.textContent = PC.SUIT_SYMBOLS[st];
           list.appendChild(tg);
         }
@@ -7924,6 +8451,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
         renderAll();
       });
     }
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        app.shellTheme = btn.dataset.swatch || 'warm';
+        persist();
+        applyShellTheme();
+      });
+    });
+    const customShellInp = $('helpShellColor');
+    if (customShellInp) {
+      customShellInp.addEventListener('input', e => {
+        app.shellCustomColor = e.target.value;
+        app.shellTheme = 'custom';
+        persist();
+        applyShellTheme();
+      });
+    }
+    initSidebarResizer();
 
     document.addEventListener('keydown', e => {
       if (e.key === '?' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {

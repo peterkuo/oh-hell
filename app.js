@@ -84,6 +84,9 @@
     globalAiLevel: Math.max(1, Math.min(6, Number(saved.globalAiLevel) || 4)),
     assistPolicy: ['off', 'all', 'seat0'].includes(saved.assistPolicy) ? saved.assistPolicy : 'all',
     felt: ['pine', 'linen', 'navy', 'dark'].includes(saved.felt) ? saved.felt : 'pine',
+    shellTheme: typeof saved.shellTheme === 'string' ? saved.shellTheme : 'warm',
+    shellCustomColor: typeof saved.shellCustomColor === 'string' ? saved.shellCustomColor : '#e6dfd3',
+    sideWidth: Number.isFinite(Number(saved.sideWidth)) ? Number(saved.sideWidth) : null,
     fourColor: Boolean(saved.fourColor),
     sortMode: saved.sortMode === 'rank' ? 'rank' : 'suit',
     evalOn: Boolean(saved.evalOn),
@@ -154,6 +157,13 @@
   };
   const suitSym = s => (s >= 0 && s < 4 ? PC.SUIT_SYMBOLS[s] : 'NT');
   const suitColor = s => (s >= 0 && s < 4 ? PC.suitColor(s, app.fourColor) : '#22201d');
+  const trackerSuitColor = s => {
+    if (s < 0 || s >= 4) return 'var(--ink)';
+    if (s === 0) return app.fourColor ? 'var(--suit-club)' : 'var(--suit-black)';
+    if (s === 1) return app.fourColor ? 'var(--suit-diamond)' : 'var(--suit-red)';
+    if (s === 2) return 'var(--suit-red)';
+    return 'var(--suit-black)';
+  };
 
   function seatCompassKey(s, total) {
     if (total === 4) return ['seatS', 'seatW', 'seatN', 'seatE'][s];
@@ -182,6 +192,9 @@
       globalAiLevel: app.globalAiLevel,
       assistPolicy: app.assistPolicy,
       felt: app.felt,
+      shellTheme: app.shellTheme,
+      shellCustomColor: app.shellCustomColor,
+      sideWidth: app.sideWidth,
       fourColor: app.fourColor,
       sortMode: app.sortMode,
       evalOn: app.evalOn,
@@ -194,17 +207,16 @@
     if (!el) return;
     el.textContent = text;
     if (typeof el.showPopover === 'function') {
-      try { if (!el.matches(':popover-open')) el.showPopover(); } catch { /* fallback */ }
+      try { if (!el.matches(':popover-open')) el.showPopover(); } catch { el.classList.add('show'); }
     } else {
-      el.hidden = false;
+      el.classList.add('show');
     }
     clearTimeout(app.toastTimer);
     app.toastTimer = setTimeout(() => {
       if (typeof el.hidePopover === 'function') {
         try { if (el.matches(':popover-open')) el.hidePopover(); } catch { /* ignore */ }
-      } else {
-        el.hidden = true;
       }
+      el.classList.remove('show');
     }, 1850);
   }
 
@@ -344,6 +356,21 @@
       rc.setAttribute('aria-label', tr('close'));
       rc.setAttribute('title', tr('close'));
     }
+    const swGroup = $('helpShellSwatches');
+    if (swGroup) {
+      swGroup.setAttribute('aria-label', tr('shellTheme'));
+      const swKeys = { warm: 'shellWarm', parchment: 'shellParchment', moss: 'shellMoss', stone: 'shellStone', pineDark: 'shellPineDark', walnut: 'shellWalnut' };
+      swGroup.querySelectorAll('.shell-swatch').forEach(btn => {
+        const k = swKeys[btn.dataset.swatch];
+        if (k) { btn.setAttribute('aria-label', tr(k)); btn.title = tr(k); }
+      });
+    }
+    const customInp = $('helpShellColor');
+    if (customInp) customInp.setAttribute('aria-label', tr('shellCustom'));
+    const customWrap = customInp && customInp.closest('.shell-swatch-custom');
+    if (customWrap) customWrap.title = tr('shellCustom');
+    const resizer = $('paneResizer');
+    if (resizer) resizer.setAttribute('aria-label', tr('resizeSidebar'));
     syncFeedbackLink();
     renderAll();
   }
@@ -389,12 +416,131 @@
     if (autoEl) autoEl.textContent = tr('auto');
   }
 
+  const SHELL_PRESETS = {
+    warm: { tone: 'light', bg: '#f4f1e8' },
+    parchment: { tone: 'light', bg: '#ded8ca' },
+    moss: { tone: 'light', bg: '#d1ddd5' },
+    stone: { tone: 'light', bg: '#d7dcd9' },
+    pineDark: { tone: 'dark', bg: '#17211d' },
+    walnut: { tone: 'dark', bg: '#1e1b18' }
+  };
+  const SHELL_CUSTOM_VARS = ['--bg', '--surface', '--surface-2', '--line', '--ink', '--muted', '--accent', '--accent-ink', '--danger'];
+  function parseHexColor(hex) { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim()); if (!m) return null; const v = parseInt(m[1], 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; }
+  function rgbToHex(rgb) { return '#' + rgb.map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join(''); }
+  function mixRgb(a, b, ratio) { return [a[0] + (b[0] - a[0]) * ratio, a[1] + (b[1] - a[1]) * ratio, a[2] + (b[2] - a[2]) * ratio]; }
+  function relLum(rgb) { const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); }; return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]); }
+  function contrastRatio(a, b) { const l1 = relLum(a), l2 = relLum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }
+  function applyShellTheme() {
+    const root = document.documentElement;
+    const theme = app.shellTheme || 'warm';
+    const customHex = parseHexColor(app.shellCustomColor) ? app.shellCustomColor : '#e6dfd3';
+    for (const v of SHELL_CUSTOM_VARS) root.style.removeProperty(v);
+    let metaBg = '#f4f1e8';
+    if (theme === 'custom') {
+      const bg = parseHexColor(customHex);
+      const isDark = relLum(bg) < 0.25;
+      const white = [255, 255, 255], black = [0, 0, 0];
+      const surface = isDark ? mixRgb(bg, white, 0.065) : mixRgb(bg, white, relLum(bg) > 0.78 ? 0.55 : 0.28);
+      const surface2 = isDark ? mixRgb(bg, white, 0.13) : mixRgb(bg, black, 0.075);
+      const line = isDark ? mixRgb(bg, white, 0.26) : mixRgb(bg, black, 0.18);
+      let ink = isDark ? [237, 244, 240] : [22, 24, 21];
+      if (contrastRatio(ink, bg) < 7 || contrastRatio(ink, surface) < 7) ink = contrastRatio(white, bg) >= contrastRatio(black, bg) ? white : black;
+      const tone = relLum(ink) > 0.5 ? 'dark' : 'light';
+      let muted = mixRgb(ink, surface, 0.28);
+      if (contrastRatio(muted, surface) < 4.8) muted = mixRgb(ink, surface, 0.16);
+      root.dataset.shell = 'custom';
+      root.dataset.themeTone = tone;
+      root.style.setProperty('--bg', rgbToHex(bg));
+      root.style.setProperty('--surface', rgbToHex(surface));
+      root.style.setProperty('--surface-2', rgbToHex(surface2));
+      root.style.setProperty('--line', rgbToHex(line));
+      root.style.setProperty('--ink', rgbToHex(ink));
+      root.style.setProperty('--muted', rgbToHex(muted));
+      root.style.setProperty('--accent', tone === 'dark' ? '#83d4ad' : '#254a3c');
+      root.style.setProperty('--accent-ink', tone === 'dark' ? '#102019' : '#f7f9f8');
+      root.style.setProperty('--danger', tone === 'dark' ? '#ff8a80' : '#a8261c');
+      metaBg = rgbToHex(bg);
+    } else {
+      const preset = SHELL_PRESETS[theme] || SHELL_PRESETS.warm;
+      root.dataset.shell = SHELL_PRESETS[theme] ? theme : 'warm';
+      root.dataset.themeTone = preset.tone;
+      metaBg = preset.bg;
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', metaBg);
+    const activeKey = theme === 'custom' ? 'custom' : (SHELL_PRESETS[theme] ? theme : 'warm');
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      const on = btn.dataset.swatch === activeKey;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-checked', String(on));
+    });
+    const customInp = $('helpShellColor');
+    if (customInp) customInp.value = customHex;
+    const customWrap = customInp && customInp.closest('.shell-swatch-custom');
+    if (customWrap) customWrap.classList.toggle('active', activeKey === 'custom');
+  }
+
+  function initSidebarResizer() {
+    const resizer = $('paneResizer');
+    const shell = document.querySelector('.app-shell');
+    if (!resizer || !shell) return;
+    const DEFAULT_W = 344;
+    const clampW = w => {
+      const maxW = Math.max(300, Math.min(640, Math.floor(window.innerWidth * 0.5)));
+      return { val: Math.max(300, Math.min(maxW, Math.round(w))), maxW };
+    };
+    const applyW = (w, doPersist) => {
+      const { val, maxW } = clampW(w);
+      shell.style.setProperty('--side-w', val + 'px');
+      resizer.setAttribute('aria-valuemax', String(maxW));
+      resizer.setAttribute('aria-valuenow', String(val));
+      if (doPersist) { app.sideWidth = val; persist(); }
+    };
+    applyW(app.sideWidth != null && Number.isFinite(Number(app.sideWidth)) ? Number(app.sideWidth) : DEFAULT_W, false);
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 960) applyW(app.sideWidth != null && Number.isFinite(Number(app.sideWidth)) ? Number(app.sideWidth) : DEFAULT_W, false);
+    });
+    let dragging = false;
+    resizer.addEventListener('pointerdown', e => {
+      if (window.innerWidth < 960) return;
+      dragging = true;
+      document.body.classList.add('resizing-sidebar');
+      try { resizer.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      e.preventDefault();
+    });
+    resizer.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const rect = shell.getBoundingClientRect();
+      const raw = document.documentElement.dir === 'rtl' ? (e.clientX - rect.left - 8) : (rect.right - e.clientX - 8);
+      applyW(raw, false);
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.classList.remove('resizing-sidebar');
+      applyW(Number(resizer.getAttribute('aria-valuenow')) || DEFAULT_W, true);
+    };
+    resizer.addEventListener('pointerup', endDrag);
+    resizer.addEventListener('pointercancel', endDrag);
+    resizer.addEventListener('dblclick', () => applyW(DEFAULT_W, true));
+    resizer.addEventListener('keydown', e => {
+      const cur = Number(resizer.getAttribute('aria-valuenow')) || DEFAULT_W;
+      const step = e.shiftKey ? 32 : 16;
+      const rtl = document.documentElement.dir === 'rtl';
+      if (e.key === 'ArrowLeft') { e.preventDefault(); applyW(cur + (rtl ? -step : step), true); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); applyW(cur + (rtl ? step : -step), true); }
+      else if (e.key === 'Home') { e.preventDefault(); applyW(300, true); }
+      else if (e.key === 'End') { e.preventDefault(); applyW(clampW(9999).maxW, true); }
+    });
+  }
+
   function applyAppearance() {
     document.documentElement.dataset.felt = app.felt;
     if ($('feltSelect')) $('feltSelect').value = app.felt;
     if ($('helpFeltSelect')) $('helpFeltSelect').value = app.felt;
     if ($('fourColorToggle')) $('fourColorToggle').checked = app.fourColor;
     if ($('helpFourColor')) $('helpFourColor').checked = app.fourColor;
+    applyShellTheme();
   }
 
   // ---- Turn & Flow Management ----
@@ -1614,7 +1760,7 @@
       const isTrump = s === g.trumpSuit;
       const sh = document.createElement('div');
       sh.className = 'dm-suit' + (isTrump ? ' trump-row' : '');
-      sh.style.color = suitColor(s);
+      sh.style.color = trackerSuitColor(s);
       sh.textContent = PC.SUIT_SYMBOLS[s];
       dm.appendChild(sh);
 
@@ -1651,7 +1797,7 @@
           any = true;
           const tg = document.createElement('span');
           tg.className = 'void-tag';
-          tg.style.color = suitColor(st);
+          tg.style.color = trackerSuitColor(st);
           tg.textContent = PC.SUIT_SYMBOLS[st];
           list.appendChild(tg);
         }
@@ -2473,6 +2619,23 @@
         renderAll();
       });
     }
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        app.shellTheme = btn.dataset.swatch || 'warm';
+        persist();
+        applyShellTheme();
+      });
+    });
+    const customShellInp = $('helpShellColor');
+    if (customShellInp) {
+      customShellInp.addEventListener('input', e => {
+        app.shellCustomColor = e.target.value;
+        app.shellTheme = 'custom';
+        persist();
+        applyShellTheme();
+      });
+    }
+    initSidebarResizer();
 
     document.addEventListener('keydown', e => {
       if (e.key === '?' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {

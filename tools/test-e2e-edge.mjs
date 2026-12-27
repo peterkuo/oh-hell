@@ -79,7 +79,7 @@ const { server, url } = await startStaticServer(rootDir);
 const userData = mkdtempSync(join(tmpdir(), 'ohl-edge-'));
 const debugPort = 9350 + Math.floor(Math.random() * 400);
 const proc = spawn(BROWSER, [
-  '--headless=new', '--disable-gpu', '--no-sandbox',
+  '--headless=new', '--disable-gpu', '--no-sandbox', '--disable-extensions',
   `--remote-debugging-port=${debugPort}`,
   `--user-data-dir=${userData}`,
   'about:blank'
@@ -100,6 +100,7 @@ async function openTab(targetUrl) {
   await c.ready;
   await c.send('Runtime.enable');
   await c.send('Page.enable');
+  await c.send('Browser.setDownloadBehavior', { behavior: 'deny' }).catch(() => {});
   return { client: c, id: info.id };
 }
 
@@ -145,7 +146,12 @@ try {
     seat0Name: document.getElementById('seat0Name')?.textContent,
     sb0Name: document.querySelector('#scoreboardGrid .sb-name')?.textContent,
     evalPillTag: document.getElementById('evalStatusTag')?.tagName,
-    cardW: document.querySelector('#playerHand .card-btn')?.getBoundingClientRect().width
+    cardW: document.querySelector('#playerHand .card-btn')?.getBoundingClientRect().width,
+    firstDialogId: document.querySelector('dialog')?.id,
+    langInHeader: !!document.querySelector('.topbar #language'),
+    langInHelp: !!document.querySelector('#helpDialog #language'),
+    p2pLobbyTitle: document.querySelector('#p2pLobbyBox .p2p-lobby-title')?.textContent,
+    sideContainerType: getComputedStyle(document.querySelector('.pane-side')).containerType
   })`);
   assert.equal(dInfo.lang, 'zh-TW');
   assert.match(dInfo.version, /^v\d{3,} by TaiOne$/);
@@ -162,6 +168,30 @@ try {
   assert.equal(dInfo.seat0Name, '南家（你）', 'Player seat must show compass label + (you)');
   assert.equal(dInfo.sb0Name, '南家（你）', 'Scoreboard must show compass label + (you)');
   assert.equal(dInfo.evalPillTag, 'BUTTON', '#evalStatusTag must be a real <button>, not a pseudo-button span');
+  assert.equal(dInfo.firstDialogId, 'helpDialog', '#helpDialog must be the first <dialog> (R168)');
+  assert.equal(dInfo.langInHeader, false, '#language must not be in header (R100)');
+  assert.equal(dInfo.langInHelp, true, '#language must be inside #helpDialog (R100)');
+  assert.match(dInfo.p2pLobbyTitle || '', /連線大廳/, '#p2pLobbyBox must show localized 連線大廳 heading');
+  assert.equal(dInfo.sideContainerType, 'inline-size', '.pane-side must define container-type: inline-size');
+
+  // Test R163 dark theme tokenization & #paneResizer keyboard resize/reset
+  const r163 = await desk.client.eval(`(() => {
+    const sw = document.querySelector('#helpShellSwatches .shell-swatch[data-swatch="pineDark"]');
+    sw.click();
+    const tone = document.documentElement.dataset.themeTone;
+    const cellBg = getComputedStyle(document.querySelector('#deckMatrix .dm-cell.unseen')).backgroundColor;
+    document.querySelector('#helpShellSwatches .shell-swatch[data-swatch="warm"]').click();
+    const resizer = document.getElementById('paneResizer');
+    resizer.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    const widened = Number(resizer.getAttribute('aria-valuenow'));
+    resizer.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    const resetW = Number(resizer.getAttribute('aria-valuenow'));
+    return { tone, cellBg, widened, resetW };
+  })()`);
+  assert.equal(r163.tone, 'dark', 'pineDark swatch must switch theme-tone to dark');
+  assert.notEqual(r163.cellBg, 'rgb(255, 255, 255)', 'Dark mode unseen tracker cell must not stay pure white');
+  assert.ok(r163.widened > 344, `ArrowLeft on #paneResizer must widen sidebar (got ${r163.widened})`);
+  assert.equal(r163.resetW, 344, 'dblclick on #paneResizer must reset sidebar width to 344');
   const suitSyms = ['♣', '♦', '♥', '♠'];
   assert.equal(dInfo.firstSuitRow, suitSyms[dInfo.trumpSuit], 'Trump suit must be pinned at top of Tracker!');
   assert.match(dInfo.undoText, /悔棋/);
