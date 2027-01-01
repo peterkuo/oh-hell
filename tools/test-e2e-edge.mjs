@@ -131,7 +131,7 @@ try {
     handSvgCount: document.querySelectorAll('#playerHand svg.pcard-svg').length,
     undoText: document.getElementById('undoBtn')?.textContent,
     fwdText: document.getElementById('redoBtn')?.textContent,
-    moreAppsHref: document.getElementById('moreAppsLink')?.getAttribute('href'),
+    moreAppsHref: document.getElementById('moreApps')?.getAttribute('href'),
     feedbackHref: document.getElementById('feedbackLink')?.getAttribute('href'),
     firstSuitRow: document.querySelector('#deckMatrix .dm-suit')?.textContent,
     trumpSuit: window.OhHellApp?.getState()?.trumpSuit,

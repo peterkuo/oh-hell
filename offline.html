@@ -1142,7 +1142,10 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .card-btn, .seat, .bp-fill { transition: none !important; }
 }
-</style>
+
+#bidHintBtn { color: var(--ink); background: var(--bg); min-height: 44px; min-width: 44px; }
+
+.table-felt[data-ai-waiting="1"] { cursor: pointer; }</style>
 </head>
 <body>
   <div class="app-shell">
@@ -1151,7 +1154,7 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Oh Hell Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v004 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v005 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
@@ -1389,6 +1392,13 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
               <option value="dark" data-text="feltDark">Low-Glare Dark</option>
             </select>
           </label>
+          <label class="field-check"><span data-text="aiSpeed">AI speed</span>
+            <select id="helpAiSpeedSelect" class="ctrl-select">
+              <option value="slow" data-text="speedSlow">Slow (1.4s)</option>
+              <option value="normal" data-text="speedNormal">Normal (0.9s)</option>
+              <option value="fast" data-text="speedFast">Fast (0.45s)</option>
+            </select>
+          </label>
           <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
         </div>
         <div class="shell-theme-group">
@@ -1445,7 +1455,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
         <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=oh-hell&amp;v=v004&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report an issue / suggestion / wish ↗</a>
-        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
+        <a id="moreApps" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
   </dialog>
@@ -1638,7 +1648,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 'use strict';
@@ -1845,6 +1855,10 @@ const _baseEn = {
   "feltLinen": "Warm Linen",
   "feltNavy": "Deep Navy",
   "feltDark": "Low-Glare Dark",
+  "aiSpeed": "AI speed",
+  "speedSlow": "Slow (1.4s)",
+  "speedNormal": "Normal (0.9s)",
+  "speedFast": "Fast (0.45s)",
   "fourColor": "4-Color suits (colorblind-friendly)",
   "applyStart": "Apply & Start",
   "cancel": "Cancel",
@@ -2120,6 +2134,10 @@ const _overrides = {
     "feltLinen": "暖麻米",
     "feltNavy": "深海軍藍",
     "feltDark": "低對比暗色",
+    "aiSpeed": "電腦出牌速度",
+    "speedSlow": "慢（1.4秒）",
+    "speedNormal": "適中（0.9秒）",
+    "speedFast": "快（0.45秒）",
     "fourColor": "四色花色（色盲友善）",
     "applyStart": "套用並開局",
     "cancel": "取消",
@@ -5916,6 +5934,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     globalAiLevel: Math.max(1, Math.min(6, Number(saved.globalAiLevel) || 4)),
     assistPolicy: ['off', 'all', 'seat0'].includes(saved.assistPolicy) ? saved.assistPolicy : 'all',
     felt: ['pine', 'linen', 'navy', 'dark'].includes(saved.felt) ? saved.felt : 'pine',
+    aiSpeed: ['slow', 'normal', 'fast'].includes(saved.aiSpeed) ? saved.aiSpeed : 'normal',
     shellTheme: typeof saved.shellTheme === 'string' ? saved.shellTheme : 'warm',
     shellCustomColor: typeof saved.shellCustomColor === 'string' ? saved.shellCustomColor : '#e6dfd3',
     sideWidth: Number.isFinite(Number(saved.sideWidth)) ? Number(saved.sideWidth) : null,
@@ -6024,6 +6043,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
       globalAiLevel: app.globalAiLevel,
       assistPolicy: app.assistPolicy,
       felt: app.felt,
+      aiSpeed: app.aiSpeed || 'normal',
       shellTheme: app.shellTheme,
       shellCustomColor: app.shellCustomColor,
       sideWidth: app.sideWidth,
@@ -6372,6 +6392,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     if ($('helpFeltSelect')) $('helpFeltSelect').value = app.felt;
     if ($('fourColorToggle')) $('fourColorToggle').checked = app.fourColor;
     if ($('helpFourColor')) $('helpFourColor').checked = app.fourColor;
+    if ($('helpAiSpeedSelect')) $('helpAiSpeedSelect').value = app.aiSpeed || 'normal';
     applyShellTheme();
   }
 
@@ -6480,9 +6501,47 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     persist();
   }
 
+  const AI_SPEED_MS = {
+    slow:   { play: 1400, pause: 1300 },
+    normal: { play: 900,  pause: 1000 },
+    fast:   { play: 450,  pause: 900  }
+  };
+  function currentSpeedTiming() {
+    return AI_SPEED_MS[app.aiSpeed] || AI_SPEED_MS.normal;
+  }
+  function setAiWaitingFlag(waiting) {
+    const felt = document.querySelector('.table-felt');
+    if (!felt) return;
+    if (waiting) felt.dataset.aiWaiting = '1';
+    else delete felt.dataset.aiWaiting;
+  }
+  function flushPendingPacing() {
+    if (app.trickPauseTimer && app.trickPauseRun) {
+      const fn = app.trickPauseRun;
+      clearTimeout(app.trickPauseTimer);
+      app.trickPauseTimer = null;
+      app.trickPauseRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    if (app.aiTimer && app.aiPendingRun) {
+      const fn = app.aiPendingRun;
+      clearTimeout(app.aiTimer);
+      app.aiTimer = null;
+      app.aiPendingRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    return false;
+  }
+
   function scheduleNextStep() {
     clearTimeout(app.aiTimer);
     app.aiTimer = null;
+    app.aiPendingRun = null;
+    setAiWaitingFlag(false);
     const g = app.game;
     if (!g || app.replayActive || app.showingCompleteTrick) return;
     if (g.phase === 'round_end' || g.phase === 'match_end') {
@@ -6504,7 +6563,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
         turn: g.turn,
         phase: g.phase
       };
-      app.aiTimer = setTimeout(() => runAiTurn(token), 380);
+      const runMove = () => {
+        app.aiTimer = null;
+        app.aiPendingRun = null;
+        setAiWaitingFlag(false);
+        runAiTurn(token);
+      };
+      app.aiPendingRun = runMove;
+      setAiWaitingFlag(true);
+      app.aiTimer = setTimeout(runMove, currentSpeedTiming().play);
     }
   }
 
@@ -6630,7 +6697,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
         roundIndex: g.roundIndex,
         trickNo: g.trickNo
       };
-      app.trickPauseTimer = setTimeout(() => {
+      const finishPause = () => {
+        app.trickPauseTimer = null;
+        app.trickPauseRun = null;
+        setAiWaitingFlag(false);
         if (
           !app.game ||
           app.controllerEpoch !== pauseToken.appEpoch ||
@@ -6643,7 +6713,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
         syncTurnControl();
         renderAll();
         scheduleNextStep();
-      }, 850);
+      };
+      app.trickPauseRun = finishPause;
+      setAiWaitingFlag(true);
+      app.trickPauseTimer = setTimeout(finishPause, currentSpeedTiming().pause);
     } else {
       syncTurnControl();
       renderAll();
@@ -6737,6 +6810,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
     app.hintBid = null;
     syncTurnControl();
     renderAll();
+    // Resume only at the live end of solo history. Earlier positions stay paused.
+    if (app.mode === 'solo' && !app.redoStack.length && !['round_end','match_end'].includes(app.game.phase)) scheduleNextStep();
     showToast(tr('forwardDone'));
   }
 
@@ -8442,6 +8517,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { messages
         app.felt = e.target.value;
         persist();
         applyAppearance();
+      });
+    }
+    if ($('helpAiSpeedSelect')) {
+      $('helpAiSpeedSelect').addEventListener('change', e => {
+        app.aiSpeed = e.target.value;
+        persist();
+      });
+    }
+    const feltArea = document.querySelector('.table-felt');
+    if (feltArea) {
+      feltArea.addEventListener('click', e => {
+        if (e.target.closest('button, a, select, input, .player-hand, .round-result')) return;
+        flushPendingPacing();
       });
     }
     for (const id of ['fourColorToggle', 'helpFourColor']) {

@@ -84,6 +84,7 @@
     globalAiLevel: Math.max(1, Math.min(6, Number(saved.globalAiLevel) || 4)),
     assistPolicy: ['off', 'all', 'seat0'].includes(saved.assistPolicy) ? saved.assistPolicy : 'all',
     felt: ['pine', 'linen', 'navy', 'dark'].includes(saved.felt) ? saved.felt : 'pine',
+    aiSpeed: ['slow', 'normal', 'fast'].includes(saved.aiSpeed) ? saved.aiSpeed : 'normal',
     shellTheme: typeof saved.shellTheme === 'string' ? saved.shellTheme : 'warm',
     shellCustomColor: typeof saved.shellCustomColor === 'string' ? saved.shellCustomColor : '#e6dfd3',
     sideWidth: Number.isFinite(Number(saved.sideWidth)) ? Number(saved.sideWidth) : null,
@@ -192,6 +193,7 @@
       globalAiLevel: app.globalAiLevel,
       assistPolicy: app.assistPolicy,
       felt: app.felt,
+      aiSpeed: app.aiSpeed || 'normal',
       shellTheme: app.shellTheme,
       shellCustomColor: app.shellCustomColor,
       sideWidth: app.sideWidth,
@@ -540,6 +542,7 @@
     if ($('helpFeltSelect')) $('helpFeltSelect').value = app.felt;
     if ($('fourColorToggle')) $('fourColorToggle').checked = app.fourColor;
     if ($('helpFourColor')) $('helpFourColor').checked = app.fourColor;
+    if ($('helpAiSpeedSelect')) $('helpAiSpeedSelect').value = app.aiSpeed || 'normal';
     applyShellTheme();
   }
 
@@ -648,9 +651,47 @@
     persist();
   }
 
+  const AI_SPEED_MS = {
+    slow:   { play: 1400, pause: 1300 },
+    normal: { play: 900,  pause: 1000 },
+    fast:   { play: 450,  pause: 900  }
+  };
+  function currentSpeedTiming() {
+    return AI_SPEED_MS[app.aiSpeed] || AI_SPEED_MS.normal;
+  }
+  function setAiWaitingFlag(waiting) {
+    const felt = document.querySelector('.table-felt');
+    if (!felt) return;
+    if (waiting) felt.dataset.aiWaiting = '1';
+    else delete felt.dataset.aiWaiting;
+  }
+  function flushPendingPacing() {
+    if (app.trickPauseTimer && app.trickPauseRun) {
+      const fn = app.trickPauseRun;
+      clearTimeout(app.trickPauseTimer);
+      app.trickPauseTimer = null;
+      app.trickPauseRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    if (app.aiTimer && app.aiPendingRun) {
+      const fn = app.aiPendingRun;
+      clearTimeout(app.aiTimer);
+      app.aiTimer = null;
+      app.aiPendingRun = null;
+      setAiWaitingFlag(false);
+      fn();
+      return true;
+    }
+    return false;
+  }
+
   function scheduleNextStep() {
     clearTimeout(app.aiTimer);
     app.aiTimer = null;
+    app.aiPendingRun = null;
+    setAiWaitingFlag(false);
     const g = app.game;
     if (!g || app.replayActive || app.showingCompleteTrick) return;
     if (g.phase === 'round_end' || g.phase === 'match_end') {
@@ -672,7 +713,15 @@
         turn: g.turn,
         phase: g.phase
       };
-      app.aiTimer = setTimeout(() => runAiTurn(token), 380);
+      const runMove = () => {
+        app.aiTimer = null;
+        app.aiPendingRun = null;
+        setAiWaitingFlag(false);
+        runAiTurn(token);
+      };
+      app.aiPendingRun = runMove;
+      setAiWaitingFlag(true);
+      app.aiTimer = setTimeout(runMove, currentSpeedTiming().play);
     }
   }
 
@@ -798,7 +847,10 @@
         roundIndex: g.roundIndex,
         trickNo: g.trickNo
       };
-      app.trickPauseTimer = setTimeout(() => {
+      const finishPause = () => {
+        app.trickPauseTimer = null;
+        app.trickPauseRun = null;
+        setAiWaitingFlag(false);
         if (
           !app.game ||
           app.controllerEpoch !== pauseToken.appEpoch ||
@@ -811,7 +863,10 @@
         syncTurnControl();
         renderAll();
         scheduleNextStep();
-      }, 850);
+      };
+      app.trickPauseRun = finishPause;
+      setAiWaitingFlag(true);
+      app.trickPauseTimer = setTimeout(finishPause, currentSpeedTiming().pause);
     } else {
       syncTurnControl();
       renderAll();
@@ -905,6 +960,8 @@
     app.hintBid = null;
     syncTurnControl();
     renderAll();
+    // Resume only at the live end of solo history. Earlier positions stay paused.
+    if (app.mode === 'solo' && !app.redoStack.length && !['round_end','match_end'].includes(app.game.phase)) scheduleNextStep();
     showToast(tr('forwardDone'));
   }
 
@@ -2610,6 +2667,19 @@
         app.felt = e.target.value;
         persist();
         applyAppearance();
+      });
+    }
+    if ($('helpAiSpeedSelect')) {
+      $('helpAiSpeedSelect').addEventListener('change', e => {
+        app.aiSpeed = e.target.value;
+        persist();
+      });
+    }
+    const feltArea = document.querySelector('.table-felt');
+    if (feltArea) {
+      feltArea.addEventListener('click', e => {
+        if (e.target.closest('button, a, select, input, .player-hand, .round-result')) return;
+        flushPendingPacing();
       });
     }
     for (const id of ['fourColorToggle', 'helpFourColor']) {

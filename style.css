@@ -1128,3 +1128,7 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
 @media (prefers-reduced-motion: reduce) {
   .card-btn, .seat, .bp-fill { transition: none !important; }
 }
+
+#bidHintBtn { color: var(--ink); background: var(--bg); min-height: 44px; min-width: 44px; }
+
+.table-felt[data-ai-waiting="1"] { cursor: pointer; }

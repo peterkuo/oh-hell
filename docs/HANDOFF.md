@@ -148,3 +148,15 @@ node tools/publish-app.mjs oh-hell --publish --auto-queue
   3. **桌機側欄可調寬與容器響應**：新增 `#paneResizer`（`300px`..`min(640px, 50vw)`，支援拖曳、RTL、`dblclick` 重置 `344px`、`ArrowLeft/ArrowRight/Home/End`，持久化 `sideWidth`）與 `.pane-side` `container-type: inline-size; container-name: side;` + `@container side` 縮放。
   4. **穩定性規範對齊**：`#helpDialog` 移至首個 `<dialog>`（`R168` 歸零警告）、`@media screen { [hidden] { display: none !important; } }`（`R105`）、`.app-toast` 預設 `display: none` 並錨定頂部安全區（`R154`）、`.room-input` `flex-shrink: 0; max-width: 100%`；`tools/test-e2e-edge.mjs` 補 `--disable-extensions`、`Browser.setDownloadBehavior: deny`（`R115`）與 `R163`/`R168`/`#paneResizer`/連線大廳斷言。
   5. **18 語系補齊**：`locales.js` 透過 `Object.assign` 補齊 10 個 R163 / 連線大廳 / 側欄縮放鍵。
+
+## 2026-12-29 · wave1 OH-HELL-P1-001
+
+單人前進至歷史末端才交回既有 scheduleNextStep 判斷下一手。保留中途回看，不改叫牌、出牌、棋力、同機或連線規則。 Chrome 桌機及手機尺寸離線檔、專案測試 17 項通過，靜態檢查無新增錯誤或警告。v005 僅本機預覽，未提交、未發布。
+
+## 2026-12-29 · wave5 OH-HELL-P2-001
+
+已修正「提示鍵幾乎空白」。Chrome 本機與離線版回測及專案驗證 17 項通過，靜態檢查無新增項目。v005 僅本機預覽，未提交、未發布。
+
+## T5 靜態回測 · v005
+
+已處理 moreapps-id-nonstandard。Chrome 網頁與離線版、專案測試 17 項及 strict 通過。沿用本機候選，未提交、未發布。
